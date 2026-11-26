@@ -1,11 +1,17 @@
 import { z } from 'zod';
-import { ibanPattern } from '@/utils/patterns';
+import { normalizeIban, normalizedIbanPattern } from '@/utils/patterns';
 
 export const accountTypes = ['cash_box', 'bank_account'] as const;
 export type FinanceAccountType = (typeof accountTypes)[number];
-export const ibanSchema = z.stringFormat('iban', ibanPattern, {
-    message: 'Please enter a valid IBAN.',
-});
+// Users may type the IBAN with spaces; the API only accepts it without.
+export const ibanSchema = z
+    .string()
+    .transform(normalizeIban)
+    .pipe(
+        z.stringFormat('iban', normalizedIbanPattern, {
+            message: 'Please enter a valid IBAN.',
+        }),
+    );
 
 export const financeAccountAttributesSchema = z
     .object({
