@@ -107,6 +107,7 @@
         "country": {
             "label": "Country"
         },
+        "edit": "Edit club",
         "edit_hint": "Only certain fields can be edited on you own. Please contact the support if you need to change other fields.",
         "email": {
             "help": "Filled out application forms will be sent to this address",
