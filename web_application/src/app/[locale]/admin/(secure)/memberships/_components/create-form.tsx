@@ -36,7 +36,6 @@ export default function CreateForm({
     voluntaryContributionSettings,
 }: Props) {
     const t = useTranslations();
-    console.log('voluntaryContributionSettings', voluntaryContributionSettings);
     const [formState, formAction] = useActionState<FormActionState, FormData>(
         action,
         {
