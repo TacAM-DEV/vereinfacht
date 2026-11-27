@@ -3,7 +3,7 @@
     "info": {
         "title": "vereinfacht.digital JSON:API",
         "description": "JSON:API implementation for vereinfacht.digital",
-        "version": "0.0.1"
+        "version": "0.0.2"
     },
     "servers": [
         {
@@ -13960,6 +13960,27 @@
                                 "title": "amount",
                                 "type": "string",
                                 "example": 5382.4
+                            },
+                            "originalAmount": {
+                                "title": "originalAmount",
+                                "type": "number",
+                                "nullable": true,
+                                "readOnly": true,
+                                "example": -100
+                            },
+                            "originalCurrency": {
+                                "title": "originalCurrency",
+                                "type": "string",
+                                "nullable": true,
+                                "readOnly": true,
+                                "example": "USD"
+                            },
+                            "exchangeRate": {
+                                "title": "exchangeRate",
+                                "type": "number",
+                                "nullable": true,
+                                "readOnly": true,
+                                "example": 1.099
                             },
                             "valuedAt": {
                                 "title": "valuedAt",

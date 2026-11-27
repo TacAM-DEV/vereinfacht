@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { getTransaction } from '@/actions/transactions/get';
 import { ResourceName } from '@/resources/resource';
 import { ShowPageParams } from '@/types/params';
@@ -24,6 +24,7 @@ export default async function TransactionShowPage({ params }: Props) {
     }
 
     const t = await getTranslations();
+    const locale = await getLocale();
 
     const fields = [
         {
@@ -57,6 +58,28 @@ export default async function TransactionShowPage({ params }: Props) {
             value: transaction[0]?.amount,
             label: t('transaction.amount.label'),
         },
+        // only for transactions converted from another currency on import
+        ...(transaction[0]?.originalCurrency
+            ? [
+                  {
+                      attribute: 'originalAmount',
+                      value: new Intl.NumberFormat(locale, {
+                          style: 'currency',
+                          currency: transaction[0].originalCurrency,
+                      }).format(Number(transaction[0].originalAmount)),
+                      label: t('transaction.original_amount.label'),
+                  },
+                  {
+                      attribute: 'exchangeRate',
+                      value: `1 EUR = ${new Intl.NumberFormat(locale, {
+                          maximumFractionDigits: 6,
+                      }).format(
+                          Number(transaction[0].exchangeRate),
+                      )} ${transaction[0].originalCurrency}`,
+                      label: t('transaction.exchange_rate.label'),
+                  },
+              ]
+            : []),
         {
             attribute: 'valuedAt',
             type: 'date',

@@ -4893,6 +4893,21 @@ export interface components {
                  */
                 amount?: string;
                 /**
+                 * originalAmount
+                 * @example -100
+                 */
+                readonly originalAmount?: number | null;
+                /**
+                 * originalCurrency
+                 * @example USD
+                 */
+                readonly originalCurrency?: string | null;
+                /**
+                 * exchangeRate
+                 * @example 1.099
+                 */
+                readonly exchangeRate?: number | null;
+                /**
                  * valuedAt
                  * @example 2025-03-10T05:05:48.000000Z
                  */

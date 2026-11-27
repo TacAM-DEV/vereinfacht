@@ -102,7 +102,24 @@ export default function TransactionsTable({
                 mobileLabel: t('transaction.amount.label'),
             } as any,
             header: t('transaction.amount.label'),
-            cell: ({ row }) => <CurrencyCell value={row.getValue('amount')} />,
+            cell: ({ row }) => {
+                const { originalAmount, originalCurrency } = row.original;
+
+                return (
+                    <div className="flex flex-col items-end">
+                        <CurrencyCell value={row.getValue('amount')} />
+                        {/* converted from another currency on import */}
+                        {originalCurrency && originalAmount != null && (
+                            <TextCell className="text-xs text-slate-500">
+                                {new Intl.NumberFormat(locale, {
+                                    style: 'currency',
+                                    currency: originalCurrency,
+                                }).format(Number(originalAmount))}
+                            </TextCell>
+                        )}
+                    </div>
+                );
+            },
         },
     ];
 

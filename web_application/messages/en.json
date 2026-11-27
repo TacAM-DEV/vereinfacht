@@ -821,8 +821,15 @@
         "description": {
             "label": "Purpose"
         },
+        "exchange_rate": {
+            "help": "Converted to EUR with the ECB reference rate of the booking day.",
+            "label": "Exchange rate"
+        },
         "iban": {
             "label": "IBAN"
+        },
+        "original_amount": {
+            "label": "Original amount"
         },
         "status": {
             "completed": "Completed",

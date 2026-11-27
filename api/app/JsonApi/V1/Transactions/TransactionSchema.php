@@ -37,6 +37,10 @@ class TransactionSchema extends Schema
             Str::make('bankAccountHolder'),
             Str::make('currency'),
             Str::make('amount')->sortable(),
+            // set when the amount was converted from another currency on import
+            Number::make('originalAmount')->readOnly(),
+            Str::make('originalCurrency')->readOnly(),
+            Number::make('exchangeRate')->readOnly(),
             DateTime::make('valuedAt')->sortable(),
             DateTime::make('bookedAt')->sortable(),
             DateTime::make('createdAt')->sortable()->readOnly(),
