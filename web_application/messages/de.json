@@ -242,8 +242,11 @@
     },
     "error": {
         "description": "Entschuldigung, etwas lief falsch. Bitte versuche es erneut.",
+        "forbidden": "Du hast keine Berechtigung für diese Aktion.",
         "headline": "Etwas ist schief gelaufen",
         "membership_failed": "Erstellen der Mitgliedschaft fehlgeschlagen, bitte versuche es erneut.",
+        "reference": "Fehler-ID: {digest}",
+        "server": "Serverfehler. Bitte versuche es später erneut.",
         "status": {
             "404": {
                 "description": "Die Seite, die du suchst, existiert nicht.",
@@ -251,10 +254,9 @@
                 "subline": "Seite nicht gefunden"
             }
         },
-        "try_again": "Nochmal versuchen",
-        "reference": "Fehler-ID: {digest}",
-        "unknown": "Unbekannter Fehler",
         "too_many_requests": "Zu viele Anfragen in kurzer Zeit. Bitte warte einen Moment und versuche es dann erneut.",
+        "try_again": "Nochmal versuchen",
+        "unknown": "Unbekannter Fehler",
         "validation": {
             "general": "Validierung fehlgeschlagen. Bitte überprüfe deine Eingaben.",
             "iban": "Bitte gib eine gültige IBAN ein.",

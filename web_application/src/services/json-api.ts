@@ -5,6 +5,12 @@ import {
     SerializeOptions,
 } from 'jsonapi-fractal';
 import { clubHeader } from '@/utils/club-header';
+import {
+    ApiForbiddenError,
+    ApiRateLimitError,
+    ApiServerError,
+    translatedError,
+} from '@/lib/api/errors';
 
 interface JsonApiValidationErrorObject {
     detail: string;
@@ -57,6 +63,18 @@ export class JsonApi {
     }
 
     protected async handleError(response: Response) {
+        if (response.status === 403) {
+            throw await translatedError(new ApiForbiddenError());
+        }
+
+        if (response.status === 429) {
+            throw await translatedError(new ApiRateLimitError());
+        }
+
+        if (response.status >= 500) {
+            throw await translatedError(new ApiServerError());
+        }
+
         if (response.status !== 422) {
             throw new Error(response.statusText);
         }
