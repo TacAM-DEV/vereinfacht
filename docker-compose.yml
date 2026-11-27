@@ -37,6 +37,8 @@ services:
       - database
     environment:
       - PHP_OPCACHE_VALIDATE_TIMESTAMPS=1
+      # see docker/api/entrypoint.sh
+      - SKIP_ARTISAN_CACHE=true
     networks:
       - stack
     working_dir: /var/www/html

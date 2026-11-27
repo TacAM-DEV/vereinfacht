@@ -5,10 +5,18 @@ php /var/www/html/artisan storage:link
 php /var/www/html/artisan optimize:clear
 php /var/www/html/artisan filament:clear
 php -r 'opcache_reset();'
-php /var/www/html/artisan config:cache
-php /var/www/html/artisan route:cache
-php /var/www/html/artisan view:cache
-php /var/www/html/artisan event:cache
+
+# In development (set in docker-compose.yml) nothing is cached: the code changes
+# all the time, and bootstrap/cache is shared with the tooling container via the
+# mounted api folder. A cached config contains absolute paths of this container,
+# so artisan commands in the tooling container would write to wrong paths and
+# "php artisan test" would use this config instead of .env.testing.
+if [ "${SKIP_ARTISAN_CACHE:-false}" != "true" ]; then
+    php /var/www/html/artisan config:cache
+    php /var/www/html/artisan route:cache
+    php /var/www/html/artisan view:cache
+    php /var/www/html/artisan event:cache
+fi
 # Wait until db is online
 echo "Wait for DB to be ready"
 while ! nc -z database 3306; do
