@@ -86,6 +86,7 @@ export default function CreateForm({ data, action }: Props) {
                         help={t('transaction.amount.help')}
                         defaultValue={data?.transactionAmount ?? ''}
                         type="number"
+                        step={0.01}
                         required
                     />
                 </FormField>
