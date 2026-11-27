@@ -86,11 +86,12 @@ function preparedGetParams(
 }
 
 export class ApiEndpoints extends JsonApi {
-    constructor(bearerToken?: string) {
+    constructor(bearerToken?: string, clubId?: string | number) {
         super(
             `${process.env.API_DOMAIN}${process.env.API_PATH}`,
             bearerToken ?? '',
             'en',
+            clubId,
         );
     }
 

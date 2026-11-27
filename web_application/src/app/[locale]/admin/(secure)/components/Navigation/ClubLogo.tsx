@@ -7,7 +7,7 @@ interface Props {
 
 export default function ClubLogo({ logoUrl, title }: Props) {
     return (
-        <Link href="/admin/dashboard" className="flex items-center">
+        <Link href="/admin/dashboard" className="flex shrink-0 items-center">
             {logoUrl ? (
                 <img
                     src={logoUrl}

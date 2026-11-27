@@ -33,7 +33,9 @@ class Login
             ]);
         }
 
-        $club = $user->getDefaultClub();
+        // start in a club the user manages; users with other roles in their
+        // first club could not log in before
+        $club = $user->managedClubs()->first() ?? $user->getDefaultClub();
 
         if (!$club) {
             throw new AuthorizationException(__('auth.no_club'));

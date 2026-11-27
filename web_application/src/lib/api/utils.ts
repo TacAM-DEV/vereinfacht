@@ -72,7 +72,11 @@ export async function createAuthenticatedClient() {
     }
 
     return {
-        client: createServerClient(session.accessToken),
+        client: createServerClient(
+            session.accessToken,
+            undefined,
+            session.club_id,
+        ),
         session,
     };
 }

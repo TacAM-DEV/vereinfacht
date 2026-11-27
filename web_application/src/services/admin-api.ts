@@ -2,9 +2,24 @@ import { User } from 'next-auth';
 import { notFound, redirect } from 'next/navigation';
 import { ApiEndpoints } from './api-endpoints';
 
+export interface ManagedClub {
+    id: string;
+    title: string;
+    current: boolean;
+}
+
 export class AdminApi extends ApiEndpoints {
-    constructor(bearerToken?: string) {
-        super(bearerToken);
+    constructor(bearerToken?: string, clubId?: string | number) {
+        super(bearerToken, clubId);
+    }
+
+    /** The clubs the user can manage (club admin role), for the club switcher. */
+    async getManagedClubs() {
+        return (await this.request({
+            method: 'GET',
+            path: 'managed-clubs',
+            revalidate: 0,
+        })) as { data: ManagedClub[] };
     }
 
     protected async handleError(response: Response) {

@@ -9,6 +9,7 @@ use Illuminate\Auth\Passwords\CanResetPassword;
 use Laravel\Sanctum\HasApiTokens;
 use App\Models\Behaviors\HasRoles;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use App\Models\Behaviors\PrefersLocale;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notifiable;
@@ -92,6 +93,28 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->isSuperAdmin();
+    }
+
+    /**
+     * The clubs in which the user has the club admin role, i.e. the clubs
+     * the user can choose in the club management.
+     */
+    public function managedClubs(): Collection
+    {
+        $modelHasRoles = config('permission.table_names.model_has_roles');
+        $roles = config('permission.table_names.roles');
+
+        $clubIds = DB::table($modelHasRoles)
+            ->join($roles, "{$roles}.id", '=', "{$modelHasRoles}.role_id")
+            ->where("{$modelHasRoles}.model_type", $this->getMorphClass())
+            ->where("{$modelHasRoles}.model_id", $this->getKey())
+            ->where("{$roles}.name", 'club admin')
+            ->pluck("{$modelHasRoles}.club_id");
+
+        return Club::withoutGlobalScope(ClubScope::class)
+            ->whereIn('id', $clubIds)
+            ->orderBy('id')
+            ->get();
     }
 
     public function getDefaultClub(): ?Club

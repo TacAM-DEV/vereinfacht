@@ -24,7 +24,7 @@ export async function getAdminApiMethod(
         return redirect('/login');
     }
 
-    const api = new AdminApi(session.accessToken);
+    const api = new AdminApi(session.accessToken, session.club_id);
 
     if (locale) {
         api.setLocale(locale);
