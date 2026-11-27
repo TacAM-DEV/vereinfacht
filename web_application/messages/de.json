@@ -438,7 +438,13 @@
         "title": "Titel",
         "updated_at": "Aktualisiert am",
         "view": "ansehen",
-        "yes": "ja"
+        "yes": "ja",
+        "theme": {
+            "label": "Farbschema",
+            "dark": "Dunkel",
+            "light": "Hell",
+            "system": "System"
+        }
     },
     "media": {
         "title": {

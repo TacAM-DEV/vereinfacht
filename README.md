@@ -182,6 +182,16 @@ Email: club-admin-1@example.org
 Password: password
 ```
 
+#### Dark theme
+
+The web frontend uses a dark theme by default; users can switch between dark, light and system in the top bar (stored in the browser via [`next-themes`](https://github.com/pacocoursey/next-themes)). The Filament admin panel defaults to dark as well.
+
+The dark theme does not use `dark:` variants. Instead, `src/globals.css` remaps the colour variables under `.dark` (light surface colours become dark, dark text colours become light). When building components:
+
+- Use the existing colour classes (`bg-white`, `text-slate-900`, semantic tokens such as `text-textPrimary`) – they adapt automatically.
+- For white text or icons on coloured backgrounds (buttons, membership cards, badges), use `text-white-solid`, which stays white in both themes.
+- Shadow utilities inline their colours at build time, so new shadows need a dark override at the end of `globals.css`.
+
 ### Testing
 
 #### Backend

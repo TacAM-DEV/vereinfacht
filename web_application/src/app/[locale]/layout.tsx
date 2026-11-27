@@ -11,6 +11,7 @@ import '@/globals.css';
 import { Toaster } from '@/hooks/toast/toaster';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { cn } from '@/utils/shadcn';
+import ThemeProvider from '@/app/components/ThemeProvider';
 
 interface Props {
     children: ReactNode;
@@ -46,12 +47,24 @@ export default async function LocaleLayout({ children, params }: Props) {
     const messages = await getMessages();
 
     return (
-        <html lang={locale} className={cn(font.variable, fontFunnel.variable)}>
-            <body className="font-sans text-slate-900 antialiased">
-                <NextIntlClientProvider locale={locale} messages={messages}>
-                    <NuqsAdapter>{children}</NuqsAdapter>
-                    <Toaster />
-                </NextIntlClientProvider>
+        // next-themes sets the theme class on <html> before hydration
+        <html
+            lang={locale}
+            className={cn(font.variable, fontFunnel.variable)}
+            suppressHydrationWarning
+        >
+            <body className="bg-white font-sans text-slate-900 antialiased">
+                <ThemeProvider
+                    attribute="class"
+                    defaultTheme="dark"
+                    enableSystem
+                    disableTransitionOnChange
+                >
+                    <NextIntlClientProvider locale={locale} messages={messages}>
+                        <NuqsAdapter>{children}</NuqsAdapter>
+                        <Toaster />
+                    </NextIntlClientProvider>
+                </ThemeProvider>
             </body>
         </html>
     );

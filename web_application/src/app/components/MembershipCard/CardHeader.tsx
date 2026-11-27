@@ -15,7 +15,7 @@ export default function MembershipCardHeader({
     const pattern = usePattern(index);
 
     return (
-        <div className="dark-primary:text-slate-900 relative h-56 w-full pb-12 text-white">
+        <div className="dark-primary:text-slate-900 text-white-solid relative h-56 w-full pb-12">
             <div className="flex min-h-40 flex-col items-end justify-between gap-5 px-8 pt-8">
                 <PricePerMonth price={monthlyFee} />
                 <Text

@@ -16,7 +16,7 @@ export default function CardJoinSignalChat({ url }: Props) {
             <a
                 href={url}
                 target="_blank"
-                className="relative z-0 flex h-full flex-col items-start justify-between bg-blue-500 p-4 text-white"
+                className="text-white-solid relative z-0 flex h-full flex-col items-start justify-between bg-blue-500 p-4"
             >
                 <SignalLogo className="absolute -top-28 -right-24 z-[-1] h-80 w-80" />
                 <Logo className="mb-1 h-5 fill-current" />

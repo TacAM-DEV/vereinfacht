@@ -24,7 +24,7 @@ export default function CardVisitApplyForm({ url }: Props) {
                 <Text
                     preset="headline"
                     tag="h3"
-                    className="text-headline dark-primary:text-slate-900 relative text-center text-white"
+                    className="text-headline dark-primary:text-slate-900 text-white-solid relative text-center"
                 >
                     {t('admin.visit_apply_form')}
                 </Text>

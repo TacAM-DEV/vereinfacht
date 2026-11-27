@@ -26,7 +26,7 @@ export default function Step({ completed, isActive }: Props) {
             }}
         >
             {completed && !isActive && (
-                <IconCheck className="[stroke-linejoin:round h-4 w-4 stroke-current stroke-2 text-white [stroke-linecap:round]" />
+                <IconCheck className="[stroke-linejoin:round text-white-solid h-4 w-4 stroke-current stroke-2 [stroke-linecap:round]" />
             )}
             {isActive && (
                 <div

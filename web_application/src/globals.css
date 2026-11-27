@@ -213,3 +213,127 @@
         ),
         #fff;
 }
+
+/*
+    Dark theme (default, see #27).
+    Instead of adding dark: variants to hundreds of class names, the colour
+    variables are remapped: light surface colours (white, slate-50 … 400,
+    neutral-100 … 300) become dark, dark text colours (slate-500 … 950,
+    neutral-400 … 800) become light. `white-solid` stays white for text and
+    icons on coloured backgrounds (buttons, membership cards, badges).
+*/
+.dark {
+    color-scheme: dark;
+
+    --color-white: #10171c;
+
+    --color-slate-50: #0b1115;
+    --color-slate-100: #141c22;
+    --color-slate-200: #1e2830;
+    --color-slate-300: #18222a;
+    --color-slate-400: #22303a;
+    --color-slate-500: #6f808a;
+    --color-slate-600: #91a2ab;
+    --color-slate-700: #b5c2c9;
+    --color-slate-800: #d3dce1;
+    --color-slate-900: #eef3f6;
+    --color-slate-950: #f7f9fa;
+
+    --color-neutral-100: #161d23;
+    --color-neutral-200: #222b33;
+    --color-neutral-300: #34404a;
+    --color-neutral-400: #6b7782;
+    --color-neutral-500: #8c96a0;
+    --color-neutral-600: #b3bdc6;
+    --color-neutral-800: #e9ecef;
+
+    --color-gray-200: #222b33;
+
+    --color-blue-300: #5cc4ff;
+    --color-blue-500: #3d7dff;
+    --color-blue-600: #6b9bff;
+
+    --color-red-100: #3b1517;
+    --color-red-500: #ef4444;
+    --color-red-700: #f87171;
+    --color-red-800: #fca5a5;
+
+    --color-green-100: #10301e;
+    --color-yellow-100: #3a2f12;
+
+    --color-bgSurfaceGlassMedium: rgb(16 23 28 / 80%);
+    --color-bgSurfaceGlassSubtle: rgb(16 23 28 / 50%);
+    --color-bgSurfaceGlassStrong: rgb(16 23 28 / 95%);
+    --color-btnBgSecondary: rgb(30 40 48 / 80%);
+    --color-btnSecondaryHover: #1e2830;
+    --color-btnBgSecondaryDisabled: rgb(30 40 48 / 30%);
+    --color-btnBgPrimaryDisabled: #1e2830;
+}
+
+.dark .bg-backgroundGradient {
+    background:
+        linear-gradient(
+            135deg,
+            rgba(70, 38, 30, 0.45) 0%,
+            rgba(18, 42, 66, 0.45) 50%,
+            rgba(16, 60, 40, 0.45) 100%
+        ),
+        #0b1115;
+}
+
+/*
+    Tailwind inlines the colours of shadow utilities at build time, so the
+    --shadow-* variables cannot simply be overridden – the utilities are.
+*/
+.dark .shadow-card {
+    --tw-shadow: 0px 22px 36px rgba(0, 0, 0, 0.45);
+}
+.dark .shadow-card-hover,
+.dark .hover\:shadow-card-hover:hover {
+    --tw-shadow: 0px 10px 24px rgba(0, 0, 0, 0.5);
+}
+.dark .shadow-card-sm {
+    --tw-shadow: 0px 22px 36px rgba(0, 0, 0, 0.25);
+}
+.dark .shadow-button {
+    --tw-shadow: 0px 4px 0px #22303a, 0px 8px 8px rgba(0, 0, 0, 0.35);
+}
+.dark .shadow-step,
+.dark .hover\:shadow-step:hover {
+    --tw-shadow: 0px 2px 0px #22303a, 0px 8px 8px rgba(0, 0, 0, 0.35);
+}
+.dark .shadow-input {
+    --tw-shadow: inset 0px 2px 0px #0b1115;
+}
+.dark .shadow-navigation {
+    --tw-shadow:
+        0px 4px 40px 0 rgba(0, 0, 0, 0.35),
+        inset 0px 0px 0.5px 0.5px rgba(255, 255, 255, 0.06);
+}
+.dark .shadow-navigationItem {
+    --tw-shadow:
+        0 4px 15px 0 rgba(0, 0, 0, 0.3),
+        inset -0.5px 1px 0.5px 0 rgba(255, 255, 255, 0.06);
+}
+.dark .shadow-buttonPrimary {
+    --tw-shadow: 0 4px 15px 0 rgba(0, 0, 0, 0.35);
+}
+.dark .shadow-buttonSecondary {
+    --tw-shadow: 0 4px 15px 0 rgba(0, 0, 0, 0.3);
+}
+.dark .shadow-buttonSecondaryDisabled,
+.dark .disabled\:shadow-buttonSecondaryDisabled:disabled {
+    --tw-shadow:
+        inset -1px 1px 0.5px 0 rgba(255, 255, 255, 0.04),
+        0 4px 15px 0 rgba(0, 0, 0, 0.3);
+}
+.dark .shadow-topbar {
+    --tw-shadow:
+        inset 0px -1px 2px 0px rgba(255, 255, 255, 0.05),
+        0px 4px 40px 0px rgba(0, 0, 0, 0.35);
+}
+.dark .shadow-tableItems {
+    --tw-shadow:
+        0 4px 30px 0 rgba(0, 0, 0, 0.35),
+        inset 0 0 3px 0 rgba(255, 255, 255, 0.04);
+}

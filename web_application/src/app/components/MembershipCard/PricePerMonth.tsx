@@ -15,7 +15,7 @@ export default function PricePerMonth({ price, duration }: Props) {
 
     return (
         <div className="flex items-end text-4xl">
-            <div className="dark-primary:text-slate-900/60 mr-[1em] mb-[0.28em] text-right text-[0.4em] text-white/80">
+            <div className="dark-primary:text-slate-900/60 text-white-solid/80 mr-[1em] mb-[0.28em] text-right text-[0.4em]">
                 <Text preset="label">{t('membership.per_month')}</Text>
 
                 {Boolean(duration) && (
@@ -29,7 +29,7 @@ export default function PricePerMonth({ price, duration }: Props) {
             </div>
             <Text preset="display-light">
                 {priceValue}
-                <span className="dark-primary:text-slate-900/40 ml-[0.12em] text-white/50">
+                <span className="dark-primary:text-slate-900/40 text-white-solid/50 ml-[0.12em]">
                     {priceSymbol}
                 </span>
             </Text>

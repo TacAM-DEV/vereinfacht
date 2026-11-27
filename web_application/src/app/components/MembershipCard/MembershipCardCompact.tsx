@@ -20,7 +20,7 @@ export default function MembershipCardCompact({
 
     return (
         <div
-            className={`dark-primary:text-slate-900 relative w-full overflow-hidden rounded-3xl pt-[63%] text-white`}
+            className={`dark-primary:text-slate-900 text-white-solid relative w-full overflow-hidden rounded-3xl pt-[63%]`}
         >
             <div className="absolute inset-0 flex flex-col justify-between gap-4 px-6 py-4">
                 <Text
