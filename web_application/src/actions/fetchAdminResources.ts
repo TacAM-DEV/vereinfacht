@@ -1,12 +1,11 @@
 'use server';
 
 import { ResourceName } from '@/resources/resource';
-import { AdminApi } from '@/services/admin-api';
 import { Query } from '@/services/api-endpoints';
-import { auth } from '@/utils/auth';
 import { singularize } from '@/utils/strings';
 import { deserialize } from 'jsonapi-fractal';
-import { redirect, unstable_rethrow } from 'next/navigation';
+import { unstable_rethrow } from 'next/navigation';
+import { getAdminApiMethod } from './base/admin-api-method';
 
 export async function getOne<T>(
     resourceName: ResourceName,
@@ -25,29 +24,7 @@ export async function getAny<T>(
     query: Query,
     locale?: string,
 ) {
-    const session = await auth();
-
-    if (!session || !session.accessToken) {
-        return redirect('/login');
-    }
-
-    const api = new AdminApi(session.accessToken);
-
-    if (locale) {
-        api.setLocale(locale);
-    }
-
-    const methodIndex = `get${endpointName
-        .charAt(0)
-        .toUpperCase()}${endpointName.slice(1)}`;
-
-    const method =
-        // @ts-expect-error: not ideal, but I wanted to keep this dynamic without refactoring too much
-        api[methodIndex]?.bind(api);
-
-    if (!method) {
-        throw new Error(`No API method named ${methodIndex} found.`);
-    }
+    const method = await getAdminApiMethod('get', endpointName, locale);
 
     try {
         const response = await method(query, id);
