@@ -20,5 +20,3 @@ export class ClubApi extends ApiEndpoints {
         );
     }
 }
-
-export const clubApi = new ClubApi();
