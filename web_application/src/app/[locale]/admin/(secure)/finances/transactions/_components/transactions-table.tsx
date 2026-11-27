@@ -33,69 +33,21 @@ export default function TransactionsTable({
             cell: ({ row }) => (
                 <LinkCell
                     href={`/admin/finances/transactions/${row.original.id}`}
-                    title={row.getValue<string>('title')}
+                    // long bank titles would make the table wider than the page
+                    className="md:max-w-64"
+                    title={
+                        <span
+                            className="block truncate"
+                            title={row.getValue<string>('title')}
+                        >
+                            {row.getValue<string>('title')}
+                        </span>
+                    }
                 />
             ),
         },
-        {
-            accessorKey: 'description',
-            meta: {
-                mobileLabel: t('transaction.description.label'),
-            } as any,
-            header: t('transaction.description.label'),
-            cell: ({ row }) => (
-                <TextCell truncate>{row.getValue('description')}</TextCell>
-            ),
-        },
-        {
-            accessorKey: 'bankIban',
-            meta: {
-                mobileLabel: t('transaction.iban.label'),
-            } as any,
-            header: t('transaction.iban.label'),
-            cell: ({ row }) => (
-                <TextCell className="break-all whitespace-normal! md:break-normal md:whitespace-nowrap!">
-                    {row.getValue('bankIban')}
-                </TextCell>
-            ),
-        },
-        {
-            accessorKey: 'valuedAt',
-            meta: {
-                mobileLabel: t('transaction.valued_at.label'),
-            } as any,
-            header: t('transaction.valued_at.label'),
-            cell: ({ row }) => (
-                <TextCell>
-                    {formatDate(row.getValue('valuedAt'), locale, 'dd.MM.yyyy')}
-                </TextCell>
-            ),
-        },
-        {
-            accessorKey: 'bookedAt',
-            meta: {
-                mobileLabel: t('transaction.booked_at.label'),
-            } as any,
-            header: t('transaction.booked_at.label'),
-            cell: ({ row }) => (
-                <TextCell>
-                    {formatDate(row.getValue('bookedAt'), locale, 'dd.MM.yyyy')}
-                </TextCell>
-            ),
-        },
-        {
-            accessorKey: 'status',
-            meta: {
-                mobileLabel: t('transaction.status.label'),
-            } as any,
-            header: t('transaction.status.label'),
-            cell: ({ row }) => (
-                <AssignmentBadge
-                    status={row.getValue<string>('status')}
-                    label={t(`transaction.status.${row.getValue('status')}`)}
-                />
-            ),
-        },
+        // the amount and status right after the name, so they are visible
+        // without scrolling horizontally
         {
             accessorKey: 'amount',
             meta: {
@@ -120,6 +72,65 @@ export default function TransactionsTable({
                     </div>
                 );
             },
+        },
+        {
+            accessorKey: 'status',
+            meta: {
+                mobileLabel: t('transaction.status.label'),
+            } as any,
+            header: t('transaction.status.label'),
+            cell: ({ row }) => (
+                <AssignmentBadge
+                    status={row.getValue<string>('status')}
+                    label={t(`transaction.status.${row.getValue('status')}`)}
+                />
+            ),
+        },
+        {
+            accessorKey: 'bookedAt',
+            meta: {
+                mobileLabel: t('transaction.booked_at.label'),
+            } as any,
+            header: t('transaction.booked_at.label'),
+            cell: ({ row }) => (
+                <TextCell>
+                    {formatDate(row.getValue('bookedAt'), locale, 'dd.MM.yyyy')}
+                </TextCell>
+            ),
+        },
+        {
+            accessorKey: 'valuedAt',
+            meta: {
+                mobileLabel: t('transaction.valued_at.label'),
+            } as any,
+            header: t('transaction.valued_at.label'),
+            cell: ({ row }) => (
+                <TextCell>
+                    {formatDate(row.getValue('valuedAt'), locale, 'dd.MM.yyyy')}
+                </TextCell>
+            ),
+        },
+        {
+            accessorKey: 'description',
+            meta: {
+                mobileLabel: t('transaction.description.label'),
+            } as any,
+            header: t('transaction.description.label'),
+            cell: ({ row }) => (
+                <TextCell truncate>{row.getValue('description')}</TextCell>
+            ),
+        },
+        {
+            accessorKey: 'bankIban',
+            meta: {
+                mobileLabel: t('transaction.iban.label'),
+            } as any,
+            header: t('transaction.iban.label'),
+            cell: ({ row }) => (
+                <TextCell className="break-all whitespace-normal! md:break-normal md:whitespace-nowrap!">
+                    {row.getValue('bankIban')}
+                </TextCell>
+            ),
         },
     ];
 
