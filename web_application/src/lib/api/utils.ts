@@ -19,6 +19,48 @@ interface ApiResponse<T = unknown> {
     };
 }
 
+interface JsonApiError {
+    detail?: string;
+    title?: string;
+    source?: {
+        pointer?: string;
+    };
+}
+
+/**
+ * Thrown for validation errors (HTTP 422) returned by the API, so that form
+ * actions can show them at the matching fields.
+ */
+export class ApiValidationError extends Error {
+    constructor(public readonly errors: Record<string, string[]>) {
+        super('API validation failed');
+        this.name = 'ApiValidationError';
+    }
+}
+
+/**
+ * Maps JSON:API errors to form field errors, e.g. the pointer
+ * "/data/attributes/iban" to the field "iban". Errors without a pointer are
+ * collected under "general".
+ */
+export function mapJsonApiErrors(error: unknown): Record<string, string[]> {
+    const errors = (error as { errors?: JsonApiError[] } | null)?.errors ?? [];
+
+    return errors.reduce(
+        (acc, item) => {
+            const field =
+                item.source?.pointer?.split('/').filter(Boolean).pop() ??
+                'general';
+            const message = item.detail ?? item.title ?? 'Invalid value.';
+
+            acc[field] = [...(acc[field] ?? []), message];
+
+            return acc;
+        },
+        {} as Record<string, string[]>,
+    );
+}
+
 /**
  * Creates an authenticated server client after checking session
  */
@@ -56,6 +98,10 @@ export function handleApiResponse<T>(
             ) as Error & { digest?: string };
             error.digest = crypto.randomUUID();
             throw error;
+        }
+
+        if (response.response?.status === 422) {
+            throw new ApiValidationError(mapJsonApiErrors(response.error));
         }
 
         if (response.response?.status && response.response.status >= 500) {
@@ -110,6 +156,10 @@ export function createAuthenticatedAction<TInput, TOutput>(
         try {
             return await handler(validatedParams, client);
         } catch (error) {
+            if (error instanceof ApiValidationError) {
+                throw error;
+            }
+
             console.error(`Error ${action}ing ${resource}.`, error);
 
             throw new Error((await getTranslations())('error.unknown'));

@@ -1,5 +1,6 @@
 'use server';
 
+import { ApiValidationError } from '@/lib/api/utils';
 import type { FormActionState } from '@/types/form-actions';
 import { auth } from '@/utils/auth';
 import { redirect } from 'next/navigation';
@@ -60,6 +61,10 @@ export default async function createFormAction<K>(
     } catch (error) {
         if (error instanceof ZodError) {
             return handleZodError(error);
+        }
+
+        if (error instanceof ApiValidationError) {
+            return { success: false, errors: error.errors };
         }
 
         throw error;
