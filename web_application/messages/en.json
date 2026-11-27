@@ -242,8 +242,11 @@
     },
     "error": {
         "description": "We're sorry, but something went wrong. Please try again.",
+        "forbidden": "You do not have permission to perform this action.",
         "headline": "Something went wrong",
         "membership_failed": "Failed to create membership, please try again.",
+        "reference": "Error ID: {digest}",
+        "server": "Server error. Please try again later.",
         "status": {
             "404": {
                 "description": "The page you are looking for does not exist.",
@@ -251,10 +254,9 @@
                 "subline": "Page not found"
             }
         },
-        "try_again": "Try again",
-        "reference": "Error ID: {digest}",
-        "unknown": "Unknown error",
         "too_many_requests": "Too many requests in a short time. Please wait a moment and try again.",
+        "try_again": "Try again",
+        "unknown": "Unknown error",
         "validation": {
             "general": "Validation failed. Please check your input.",
             "iban": "Please enter a valid IBAN.",

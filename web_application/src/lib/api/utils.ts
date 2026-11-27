@@ -1,4 +1,10 @@
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale } from 'next-intl/server';
+import {
+    ApiForbiddenError,
+    ApiRateLimitError,
+    ApiServerError,
+    translatedError,
+} from '@/lib/api/errors';
 import { createServerClient } from '@/lib/api/server-client';
 import { getZodErrorMap } from '@/lib/zod-error-map';
 import { mockHasPermission } from '@/lib/permissions';
@@ -36,17 +42,6 @@ export class ApiValidationError extends Error {
     constructor(public readonly errors: Record<string, string[]>) {
         super('API validation failed');
         this.name = 'ApiValidationError';
-    }
-}
-
-/**
- * Thrown when the API rate limit is exceeded (HTTP 429), so that the actions
- * can show a "please wait" message instead of an unknown error.
- */
-export class ApiRateLimitError extends Error {
-    constructor() {
-        super('API rate limit exceeded');
-        this.name = 'ApiRateLimitError';
     }
 }
 
@@ -109,9 +104,9 @@ export function handleApiResponse<T>(
         }
 
         if (response.response?.status === 403) {
-            const error = new Error(
-                'You do not have permission to perform this action',
-            ) as Error & { digest?: string };
+            const error = new ApiForbiddenError() as Error & {
+                digest?: string;
+            };
             error.digest = crypto.randomUUID();
             throw error;
         }
@@ -125,9 +120,9 @@ export function handleApiResponse<T>(
         }
 
         if (response.response?.status && response.response.status >= 500) {
-            const error = new Error(
-                'Server error - please try again later',
-            ) as Error & { digest?: string };
+            const error = new ApiServerError() as Error & {
+                digest?: string;
+            };
             error.digest = crypto.randomUUID();
             throw error;
         }
@@ -170,9 +165,7 @@ export function createAuthenticatedAction<TInput, TOutput>(
 
         // Check permissions
         if (!mockHasPermission(session, action, resource)) {
-            throw new Error(
-                `Insufficient permissions to ${action} ${resource}`,
-            );
+            throw await translatedError(new ApiForbiddenError());
         }
 
         try {
@@ -188,15 +181,7 @@ export function createAuthenticatedAction<TInput, TOutput>(
 
             console.error(`Error ${action}ing ${resource}.`, error);
 
-            const t = await getTranslations();
-
-            throw new Error(
-                t(
-                    error instanceof ApiRateLimitError
-                        ? 'error.too_many_requests'
-                        : 'error.unknown',
-                ),
-            );
+            throw await translatedError(error);
         }
     };
 }
@@ -224,9 +209,7 @@ export function createAuthenticatedActionWithOptionalParams<TInput, TOutput>(
 
         // Check permissions
         if (!mockHasPermission(session, action, resource)) {
-            throw new Error(
-                `Insufficient permissions to ${action} ${resource}`,
-            );
+            throw await translatedError(new ApiForbiddenError());
         }
 
         // Prepare query
@@ -241,15 +224,7 @@ export function createAuthenticatedActionWithOptionalParams<TInput, TOutput>(
 
             console.error(`Error ${action}ing ${resource}.`, error);
 
-            const t = await getTranslations();
-
-            throw new Error(
-                t(
-                    error instanceof ApiRateLimitError
-                        ? 'error.too_many_requests'
-                        : 'error.unknown',
-                ),
-            );
+            throw await translatedError(error);
         }
     };
 }
@@ -270,9 +245,7 @@ export function createSimpleAuthenticatedAction<TOutput>(
 
         // Check permissions
         if (!mockHasPermission(session, action, resource)) {
-            throw new Error(
-                `Insufficient permissions to ${action} ${resource}`,
-            );
+            throw await translatedError(new ApiForbiddenError());
         }
 
         try {
@@ -284,15 +257,14 @@ export function createSimpleAuthenticatedAction<TOutput>(
 
             console.error(`Error ${action}ing ${resource}.`, error);
 
-            const t = await getTranslations();
-
-            throw new Error(
-                t(
-                    error instanceof ApiRateLimitError
-                        ? 'error.too_many_requests'
-                        : 'error.unknown',
-                ),
-            );
+            throw await translatedError(error);
         }
     };
 }
+
+export {
+    ApiRateLimitError,
+    ApiForbiddenError,
+    ApiServerError,
+    translatedError,
+};
