@@ -254,6 +254,7 @@
         "try_again": "Nochmal versuchen",
         "reference": "Fehler-ID: {digest}",
         "unknown": "Unbekannter Fehler",
+        "too_many_requests": "Zu viele Anfragen in kurzer Zeit. Bitte warte einen Moment und versuche es dann erneut.",
         "validation": {
             "general": "Validierung fehlgeschlagen. Bitte überprüfe deine Eingaben.",
             "iban": "Bitte gib eine gültige IBAN ein."
