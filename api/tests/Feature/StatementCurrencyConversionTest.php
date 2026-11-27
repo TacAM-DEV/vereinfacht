@@ -94,6 +94,28 @@ class StatementCurrencyConversionTest extends TestCase
             && $request['startPeriod'] === '2026-11-12');
     }
 
+    public function test_the_api_returns_the_original_amount_and_the_exchange_rate(): void
+    {
+        Http::fake([self::ECB_URL => Http::response($this->ecbCsv(['2026-11-20' => '1.0990']))]);
+
+        $this->import(MT940Parser::class, 'mt940-%s.sta', 'usd');
+        $transaction = Transaction::query()->orderBy('booked_at')->first();
+
+        $response = $this
+            ->actingAs($this->financeAccount->club)
+            ->jsonApi()
+            ->expects('transactions')
+            ->get("/api/v1/transactions/{$transaction->id}")
+            ->assertOk();
+
+        $attributes = $response->json('data.attributes');
+        $this->assertSame('EUR', $attributes['currency']);
+        $this->assertEquals(-90.99, $attributes['amount']);
+        $this->assertEquals(-100, $attributes['originalAmount']);
+        $this->assertSame('USD', $attributes['originalCurrency']);
+        $this->assertEquals(1.099, $attributes['exchangeRate']);
+    }
+
     #[DataProvider('formats')]
     public function test_eur_transactions_are_stored_without_conversion(string $parser, string $fixture): void
     {

@@ -821,8 +821,15 @@
         "description": {
             "label": "Zweck"
         },
+        "exchange_rate": {
+            "help": "In EUR umgerechnet mit dem EZB-Referenzkurs des Buchungstags.",
+            "label": "Wechselkurs"
+        },
         "iban": {
             "label": "IBAN"
+        },
+        "original_amount": {
+            "label": "Ursprünglicher Betrag"
         },
         "status": {
             "completed": "Vollständig",
