@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { Button } from '@/app/components/ui/button';
 import { capitalizeFirstLetter } from '@/utils/strings';
 import { ButtonHTMLAttributes } from 'react';
@@ -17,7 +18,7 @@ export default function CreateButton({ href }: Props) {
             size={'default'}
             data-cy="create-button"
             leftIcon={<IconPlus />}
-            render={<a href={href} />}
+            render={<Link href={href} />}
         >
             {capitalizeFirstLetter(t('general.create'))}
         </Button>
