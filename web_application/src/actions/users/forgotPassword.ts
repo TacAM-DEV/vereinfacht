@@ -2,9 +2,9 @@
 
 import { AdminApi } from '@/services/admin-api';
 
-const adminApi = new AdminApi();
-
 export async function forgotPassword(email: string, lang: string) {
+    // one instance per call: the locale must not be shared between requests
+    const adminApi = new AdminApi();
     adminApi.setLocale(lang);
 
     if (!email) {
