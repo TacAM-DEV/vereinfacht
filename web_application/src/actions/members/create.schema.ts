@@ -12,7 +12,7 @@ export const memberAttributesSchema = z.object({
     city: z.string().min(1).max(255),
     country: z.string().min(1).max(255),
     preferredLocale: z.string().min(2).max(10).optional(),
-    birthday: z.string().optional(),
+    birthday: z.string().min(1),
     phoneNumber: z.string().min(2).max(255).optional(),
     status: z.enum(['active', 'inactive']),
     hasConsentedMediaPublication: z.coerce.boolean().optional(),
@@ -37,10 +37,13 @@ export const memberRelationshipsSchema = z.object({
         .optional(),
     membership: z
         .object({
-            data: z.object({
-                id: z.string(),
-                type: z.literal('memberships'),
-            }),
+            // null when no membership is selected (or it is removed on update)
+            data: z
+                .object({
+                    id: z.string(),
+                    type: z.literal('memberships'),
+                })
+                .nullable(),
         })
         .optional(),
     divisions: z

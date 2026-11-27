@@ -136,6 +136,7 @@ export default function CreateForm({
                         label={t('member.birthday.label')}
                         defaultValue={birthdayDefaultValue}
                         autoComplete="bday"
+                        required
                     />
                 </FormField>
                 <FormField errors={formState.errors?.phoneNumber}>
