@@ -1,5 +1,5 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import Button from '@/app/components/Button/Button';
 import FormIntro from '@/app/components/FormIntro';
@@ -17,6 +17,7 @@ export interface LoginFormData {
 
 export default function LoginForm() {
     const t = useTranslations();
+    const locale = useLocale();
     const router = useRouter();
     const [serverError, setServerError] = useState<string | undefined>();
     const [isLoading, setIsLoading] = useState(false);
@@ -31,6 +32,7 @@ export default function LoginForm() {
         signIn('credentials', {
             email: formData.get('email') as string,
             password: formData.get('password') as string,
+            locale,
             redirect: false,
         }).then((response) => {
             setIsLoading(false);

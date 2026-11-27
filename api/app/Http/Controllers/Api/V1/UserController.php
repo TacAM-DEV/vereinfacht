@@ -27,6 +27,8 @@ use LaravelJsonApi\Laravel\Http\Controllers\Actions\AttachRelationship;
 use LaravelJsonApi\Laravel\Http\Controllers\Actions\DetachRelationship;
 use LaravelJsonApi\Laravel\Http\Controllers\Actions\UpdateRelationship;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
@@ -95,6 +97,12 @@ class UserController extends Controller
                 'club_id' => $loginResult->clubId,
                 'token' => $loginResult->token,
             ]);
+        } catch (ValidationException | AuthorizationException $th) {
+            // expected login failures carry a translated message for the user
+            throw new JsonApiException(Error::fromArray([
+                'status' => 422,
+                'detail' => $th->getMessage(),
+            ]));
         } catch (Throwable $th) {
             throw new JsonApiException(Error::fromArray([
                 'status' => 422,
