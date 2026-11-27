@@ -26,11 +26,7 @@ class FakeReceiptSeeder extends Seeder
         });
 
         $this->attachRelationships();
-
-        // @todo: fix seeding in remote environments
-        if (app()->environment('local')) {
-            $this->attachMedia();
-        }
+        $this->attachMedia();
     }
 
     protected function withoutTransactions(int $club_id, int $count): void
@@ -98,13 +94,25 @@ class FakeReceiptSeeder extends Seeder
         ];
 
         Receipt::all()->each(function ($receipt) use ($seedFiles) {
-            if (rand(1, 100) <= 50) {
-                foreach (range(1, rand(1, 3)) as $i) {
-                    $filePath = $seedFiles[array_rand($seedFiles)];
-                    $receipt->addMedia($filePath)
+            if (rand(1, 100) > 50) {
+                return;
+            }
+
+            foreach (range(1, rand(1, 3)) as $i) {
+                try {
+                    // the configured media disk (MEDIA_DISK), like uploads in the
+                    // app – not a hard-coded "public" disk, which may not exist or
+                    // not be writable in remote environments
+                    $receipt->addMedia($seedFiles[array_rand($seedFiles)])
                         ->withProperties(['club_id' => $receipt->club_id])
                         ->preservingOriginal()
-                        ->toMediaCollection('receipts', 'public');
+                        ->toMediaCollection('receipts');
+                } catch (\Throwable $exception) {
+                    // a missing image tool or storage problem should not abort
+                    // the whole seeding – but it has to be visible
+                    $this->command?->warn(
+                        "Could not attach media to receipt {$receipt->id}: {$exception->getMessage()}"
+                    );
                 }
             }
         });
