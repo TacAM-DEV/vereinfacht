@@ -24,13 +24,15 @@ export default function Error({ error, reset }: Props) {
         <div className="mx-auto my-10 max-w-md px-6">
             <Text preset="headline">{t('error.headline')}</Text>
             <Text>{t('error.description')}</Text>
-            {Boolean(error?.message) && (
-                <MessageBox
-                    preset="error"
-                    className="my-10 w-full"
-                    message={error.message}
-                />
-            )}
+            {/* In production Next.js replaces server error messages with a generic English text. */}
+            {process.env.NODE_ENV === 'development' &&
+                Boolean(error?.message) && (
+                    <MessageBox
+                        preset="error"
+                        className="my-10 w-full"
+                        message={error.message}
+                    />
+                )}
             {Boolean(reset) && (
                 <Button
                     icon={<IconRefresh className="h-5 w-5 stroke-slate-900" />}

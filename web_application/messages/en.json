@@ -247,6 +247,7 @@
             }
         },
         "try_again": "Try again",
+        "reference": "Error ID: {digest}",
         "unknown": "Unknown error",
         "validation": {
             "general": "Validation failed. Please check your input.",
