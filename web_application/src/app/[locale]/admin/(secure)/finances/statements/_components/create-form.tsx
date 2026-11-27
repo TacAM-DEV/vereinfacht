@@ -48,10 +48,7 @@ export default function CreateForm({ data, action }: Props) {
     );
 
     const [formState, formAction] = useActionState<FormActionState, FormData>(
-        // @todo: try to optimise this after Zod upgrade
-        async (state, formData) => {
-            return action(state, formData);
-        },
+        action,
         { success: false },
     );
 
