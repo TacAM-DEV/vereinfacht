@@ -58,7 +58,7 @@ fi
 step "Building and starting containers (first run takes a while)"
 # Only the services needed for development. The production frontend image is
 # built later (it needs the API token), the e2e container can be started separately.
-docker compose up -d --build database api api-docs tooling
+docker compose up -d --build database mailpit api api-docs tooling
 
 tooling() { docker compose exec -T tooling bash -c "$1"; }
 
@@ -114,6 +114,7 @@ Then open:
     Club management  http://localhost:3000   club-admin-1@example.org / password
     Admin panel      http://localhost:3001   hello@vereinfacht.digital / password
     API docs         http://localhost:3002
+    Mails (Mailpit)  http://localhost:3004
 EOF
 
 if [ "$MODE" = production ]; then
