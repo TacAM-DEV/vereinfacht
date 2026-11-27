@@ -7,10 +7,11 @@ use Throwable;
 use Jejik\MT940\Reader;
 use App\Models\Statement;
 use App\Models\Transaction;
-use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Jejik\MT940\StatementInterface;
 use Jejik\MT940\TransactionInterface;
 use App\Classes\StatementIdentifierGenerator;
+use App\Services\ExchangeRates\EcbExchangeRates;
 use App\Services\Statement\Parsers\Extensions\VRBankParser;
 
 class MT940Parser extends BaseStatementParser
@@ -38,7 +39,9 @@ class MT940Parser extends BaseStatementParser
 
         foreach ($statements as $parsedStatement) {
             try {
-                $this->createStatementWithTransactions($parsedStatement);
+                // all or nothing: a statement without its transactions would be
+                // skipped as a duplicate when the file is imported again
+                DB::transaction(fn () => $this->createStatementWithTransactions($parsedStatement));
             } catch (Throwable $th) {
                 throw new Exception('Failed to create statement – possibly invalid data format:' . $th->getMessage());
             }
@@ -54,8 +57,7 @@ class MT940Parser extends BaseStatementParser
             'finance_account_id' => $this->financeAccount->id,
             'club_id' => $this->financeAccount->club_id,
         ];
-        // @todo: convert non-EUR currencies to EUR and save converted amount, original amount and the applied exchange rate
-        $currency = Arr::get($parsedStatement->getClosingBalance(), 'currency', 'EUR');
+        $currency = strtoupper($parsedStatement->getClosingBalance()->getCurrency() ?: 'EUR');
 
         $collectiveTransfers = [];
 
@@ -123,11 +125,35 @@ class MT940Parser extends BaseStatementParser
             'bank_account_holder' => $this->toUtf8($transaction->getAccountHolder()) ??
                 $this->extractAccountHolderFromDescription($this->toUtf8($transaction->getDescription())),
             'statement_id' => $statement->id,
-            'currency' => $currency,
-            'amount' => $transaction->getAmount(),
+            ...$this->amountInEur($statement, $transaction, $currency),
             'valued_at' => $transaction->getValueDate(),
             'booked_at' => $transaction->getBookDate(),
         ]);
+    }
+
+    /**
+     * Amounts are stored in EUR. Other currencies are converted with the ECB
+     * reference rate of the booking day, the original amount and the rate are
+     * kept.
+     */
+    protected function amountInEur(Statement $statement, TransactionInterface $transaction, string $currency): array
+    {
+        $amount = $transaction->getAmount();
+
+        if ($currency === 'EUR') {
+            return ['currency' => 'EUR', 'amount' => $amount];
+        }
+
+        $date = $transaction->getBookDate() ?? $transaction->getValueDate() ?? $statement->date;
+        $rate = app(EcbExchangeRates::class)->rateFor($currency, $date);
+
+        return [
+            'currency' => 'EUR',
+            'amount' => round($amount / $rate, 2),
+            'original_currency' => $currency,
+            'original_amount' => $amount,
+            'exchange_rate' => $rate,
+        ];
     }
 
     protected function isUnsupportedCollectiveTransfer(TransactionInterface $transaction): bool
