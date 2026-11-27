@@ -73,7 +73,11 @@
                 "your_membership": "Deine Mitgliedschaft"
             }
         },
-        "total_division_costs": "Zusätzliche monatliche Kosten durch Spartenauswahl"
+        "total_division_costs": "Zusätzliche monatliche Kosten durch Spartenauswahl",
+        "validation_errors": {
+            "headline": "Bitte prüfe deine Angaben",
+            "description": "Dein Antrag konnte noch nicht abgeschickt werden. Bitte korrigiere die folgenden Angaben und schicke ihn dann erneut ab."
+        }
     },
     "auth": {
         "login": "Login",

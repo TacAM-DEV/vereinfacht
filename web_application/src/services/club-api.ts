@@ -1,6 +1,6 @@
 import { ApiEndpoints } from './api-endpoints';
 
-class ClubApi extends ApiEndpoints {
+export class ClubApi extends ApiEndpoints {
     constructor() {
         super(process.env.API_BEARER_TOKEN ?? '');
     }

@@ -1,6 +1,7 @@
 import { FormMember } from '@/hooks/application/ApplicationProvider';
-import { clubApi } from '@/services/club-api';
+import { ClubApi } from '@/services/club-api';
 import { ValidationError } from '@/services/json-api';
+import { ApplicationValidationError } from '@/types/application';
 import { Membership } from '@/types/models';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -15,7 +16,54 @@ interface MembershipIdentifier {
     id: string;
 }
 
+type ErrorScope =
+    { scope: 'membership' } | { scope: 'member'; memberIndex: number };
+
+/**
+ * Validation errors of one API request, tagged with the part of the
+ * application they belong to, so the form can show where to fix them.
+ */
+class ApplicationValidationFailed extends Error {
+    constructor(public readonly errors: ApplicationValidationError[]) {
+        super('Membership application validation failed');
+    }
+}
+
+/**
+ * "/data/attributes/email" -> "email",
+ * "/data/relationships/paymentPeriod/data/id" -> "paymentPeriod"
+ */
+function fieldFromPointer(pointer?: string): string | null {
+    const match = pointer?.match(
+        /^\/data\/(?:attributes|relationships)\/([^/]+)/,
+    );
+
+    return match?.[1] ?? null;
+}
+
+async function withErrorScope<T>(
+    scope: ErrorScope,
+    request: () => Promise<T>,
+): Promise<T> {
+    try {
+        return await request();
+    } catch (error) {
+        if (error instanceof ValidationError) {
+            throw new ApplicationValidationFailed(
+                error.errors.map((item) => ({
+                    ...scope,
+                    field: fieldFromPointer(item.source?.pointer),
+                    detail: item.detail,
+                })),
+            );
+        }
+
+        throw error;
+    }
+}
+
 async function createMember(
+    api: ClubApi,
     member: FormMember,
     membershipId: MembershipIdentifier,
     clubId: ClubIdentifier,
@@ -26,9 +74,7 @@ async function createMember(
         club: clubId,
         membership: membershipId,
     };
-    const createMemberResponse = await clubApi.createMember(
-        memberRequest as any,
-    );
+    const createMemberResponse = await api.createMember(memberRequest as any);
 
     if (!createMemberResponse.data.id) {
         return Promise.reject('Could not create member');
@@ -40,6 +86,7 @@ async function createMember(
 }
 
 async function createMembership(
+    api: ClubApi,
     membership: Membership,
     clubId: ClubIdentifier,
 ): Promise<MembershipIdentifier> {
@@ -49,7 +96,7 @@ async function createMembership(
     };
 
     const createMembershipResponse =
-        await clubApi.createMembership(membershipRequest);
+        await api.createMembership(membershipRequest);
 
     if (!createMembershipResponse.data.id) {
         return Promise.reject('Could not create membership');
@@ -61,6 +108,7 @@ async function createMembership(
 }
 
 async function setOwner(
+    api: ClubApi,
     membershipId: MembershipIdentifier,
     ownerId: MemberIdentifier,
 ) {
@@ -69,44 +117,64 @@ async function setOwner(
         owner: ownerId,
     };
 
-    return await clubApi.updateMembership(membershipRequest);
+    return await api.updateMembership(membershipRequest);
 }
 
-async function applyMembership(membershipId: MembershipIdentifier) {
+async function applyMembership(
+    api: ClubApi,
+    membershipId: MembershipIdentifier,
+) {
     const membershipRequest = {
         ...membershipId,
     };
 
-    return await clubApi.applyMembership(membershipRequest);
+    return await api.applyMembership(membershipRequest);
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(
+    request: NextRequest,
+    { params }: { params: Promise<{ locale: string }> },
+) {
+    const { locale } = await params;
     const data = await request.json();
     const clubId: ClubIdentifier = { id: data.clubId };
     const members: FormMember[] = data.application.members;
     const membership: Membership = data.application.membership;
 
+    // One instance per request, so the API answers (incl. validation messages)
+    // in the applicant's language without affecting other requests.
+    const api = new ClubApi();
+    api.setLocale(locale);
+
     try {
-        const membershipId = await createMembership(membership, clubId);
+        const membershipId = await withErrorScope({ scope: 'membership' }, () =>
+            createMembership(api, membership, clubId),
+        );
 
         const createdMemberIds = await Promise.all(
-            members.map(async (member) =>
-                createMember(member, membershipId, clubId),
+            members.map((member, memberIndex) =>
+                withErrorScope({ scope: 'member', memberIndex }, () =>
+                    createMember(api, member, membershipId, clubId),
+                ),
             ),
         );
 
-        await setOwner(membershipId, createdMemberIds[0]);
+        await withErrorScope({ scope: 'membership' }, () =>
+            setOwner(api, membershipId, createdMemberIds[0]),
+        );
 
-        await applyMembership(membershipId);
+        await withErrorScope({ scope: 'membership' }, () =>
+            applyMembership(api, membershipId),
+        );
 
         return NextResponse.json('');
     } catch (error) {
-        if (error instanceof ValidationError) {
-            return new Response(JSON.stringify(error.errors), {
-                status: 422,
-                statusText: error.message,
-            });
+        if (error instanceof ApplicationValidationFailed) {
+            return NextResponse.json({ errors: error.errors }, { status: 422 });
         }
+
+        console.error('Creating membership application failed.', error);
+
         return NextResponse.error();
     }
 }

@@ -73,7 +73,11 @@
                 "your_membership": "Your membership"
             }
         },
-        "total_division_costs": "Additional monthly fee resulting from division selection"
+        "total_division_costs": "Additional monthly fee resulting from division selection",
+        "validation_errors": {
+            "headline": "Please check your details",
+            "description": "Your application could not be submitted yet. Please correct the following details and submit it again."
+        }
     },
     "auth": {
         "login": "Login",
