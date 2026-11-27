@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { createServerClient } from '@/lib/api/server-client';
 import { mockHasPermission } from '@/lib/permissions';
 import { auth } from '@/utils/auth';
@@ -74,7 +74,7 @@ export async function createAuthenticatedClient() {
     return {
         client: createServerClient(
             session.accessToken,
-            undefined,
+            await getLocale(),
             session.club_id,
         ),
         session,

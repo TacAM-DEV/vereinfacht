@@ -2,6 +2,7 @@ import 'server-only';
 
 import { AdminApi } from '@/services/admin-api';
 import { auth } from '@/utils/auth';
+import { getLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 
 /**
@@ -26,9 +27,8 @@ export async function getAdminApiMethod(
 
     const api = new AdminApi(session.accessToken, session.club_id);
 
-    if (locale) {
-        api.setLocale(locale);
-    }
+    // UI language by default, the API returns its messages in this language
+    api.setLocale(locale ?? (await getLocale()));
 
     const methodIndex = `${action}${endpointName
         .charAt(0)
