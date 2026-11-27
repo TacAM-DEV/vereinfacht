@@ -25,31 +25,31 @@ class ExportReceiptResource extends ExportResourceCsv
     {
         return [
             'id' => [
-                'header' => 'ID',
+                'header' => __('export.id'),
                 'attribute' => 'id',
             ],
             'receipt_type' => [
-                'header' => 'Receipt Type',
+                'header' => __('export.receipt_type'),
                 'attribute' => 'receipt_type',
             ],
             'reference_number' => [
-                'header' => 'Reference Number',
+                'header' => __('export.reference_number'),
                 'attribute' => 'reference_number',
             ],
             'booking_date' => [
-                'header' => 'Booking Date',
+                'header' => __('export.booking_date'),
                 'attribute' => 'booking_date',
             ],
             'amount' => [
-                'header' => 'Amount',
+                'header' => __('export.amount'),
                 'attribute' => 'amount',
             ],
             'finance_contact_id' => [
-                'header' => 'Finance Contact ID',
+                'header' => __('export.finance_contact_id'),
                 'attribute' => 'finance_contact_id',
             ],
             'finance_contact_name' => [
-                'header' => 'Finance Contact Name',
+                'header' => __('export.finance_contact_name'),
                 'callback' => function ($receipt) {
                     $contact = $receipt->financeContact;
                     if ($contact) {
@@ -59,11 +59,11 @@ class ExportReceiptResource extends ExportResourceCsv
                 },
             ],
             'tax_account_id' => [
-                'header' => 'Tax Account ID',
+                'header' => __('export.tax_account_id'),
                 'attribute' => 'tax_account_id',
             ],
             'tax_account_details' => [
-                'header' => 'Tax Account Details',
+                'header' => __('export.tax_account_details'),
                 'callback' => function ($receipt) {
                     $account = $receipt->taxAccount;
                     if ($account) {
@@ -73,15 +73,15 @@ class ExportReceiptResource extends ExportResourceCsv
                 },
             ],
             'status' => [
-                'header' => 'Status',
+                'header' => __('export.status'),
                 'attribute' => 'status',
             ],
             'created_at' => [
-                'header' => 'Created At',
+                'header' => __('export.created_at'),
                 'attribute' => 'created_at',
             ],
             'updated_at' => [
-                'header' => 'Updated At',
+                'header' => __('export.updated_at'),
                 'attribute' => 'updated_at',
             ],
         ];

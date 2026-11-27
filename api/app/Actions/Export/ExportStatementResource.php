@@ -25,62 +25,62 @@ class ExportStatementResource extends ExportResourceCsv
     {
         return [
             'id' => [
-                'header' => 'ID',
+                'header' => __('export.id'),
                 'attribute' => 'id',
             ],
             'identifier' => [
-                'header' => 'Statement Identifier',
+                'header' => __('export.statement_identifier'),
                 'attribute' => 'identifier',
             ],
             'statement_type' => [
-                'header' => 'Statement Type',
+                'header' => __('export.statement_type'),
                 'attribute' => 'statement_type',
             ],
             'transactions_count' => [
-                'header' => 'Number of Transactions',
+                'header' => __('export.number_of_transactions'),
                 'callback' => function ($statement) {
                     return $statement->transactions->count();
                 },
             ],
             'date' => [
-                'header' => 'Statement Date',
+                'header' => __('export.statement_date'),
                 'attribute' => 'date',
                 'format' => 'Y-m-d',
             ],
             'amount' => [
-                'header' => 'Total Amount',
+                'header' => __('export.total_amount'),
                 'callback' => function ($statement) {
                     return $statement->getAmount();
                 },
             ],
             'status' => [
-                'header' => 'Status',
+                'header' => __('export.status'),
                 'callback' => function ($statement) {
                     return $statement->status?->value ?? '';
                 },
             ],
             'finance_account_id' => [
-                'header' => 'Finance Account ID',
+                'header' => __('export.finance_account_id'),
                 'attribute' => 'finance_account_id',
             ],
             'finance_account_title' => [
-                'header' => 'Finance Account Title',
+                'header' => __('export.finance_account_title'),
                 'callback' => function ($statement) {
                     return $statement->financeAccount?->title ?? '';
                 },
             ],
             'finance_account_iban' => [
-                'header' => 'Finance Account IBAN',
+                'header' => __('export.finance_account_iban'),
                 'callback' => function ($statement) {
                     return $statement->financeAccount?->iban ?? '';
                 },
             ],
             'created_at' => [
-                'header' => 'Created At',
+                'header' => __('export.created_at'),
                 'attribute' => 'created_at',
             ],
             'updated_at' => [
-                'header' => 'Updated At',
+                'header' => __('export.updated_at'),
                 'attribute' => 'updated_at',
             ],
         ];

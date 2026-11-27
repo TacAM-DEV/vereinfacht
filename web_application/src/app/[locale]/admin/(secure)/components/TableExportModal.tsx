@@ -1,5 +1,5 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import Text from '@/app/components/Text/Text';
 import {
@@ -24,6 +24,7 @@ interface Props {
 
 export default function TableExportModal({ ids, resourceName }: Props) {
     const t = useTranslations();
+    const locale = useLocale();
     const [isOpen, setIsOpen] = useState(false);
     const { toast } = useToast();
 
@@ -41,6 +42,8 @@ export default function TableExportModal({ ids, resourceName }: Props) {
         const response = await fetch('/api/export/table', {
             method: 'POST',
             body: formData,
+            // export in the UI language
+            headers: { 'Accept-Language': locale },
         });
 
         if (!response.ok) {

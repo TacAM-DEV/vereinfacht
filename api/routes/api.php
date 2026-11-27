@@ -5,6 +5,7 @@ use App\Http\Controllers\StatementController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\ExportTableController;
 use App\Http\Middleware\ChangeLocaleFromHeader;
+use App\Http\Middleware\UsePreferredLocale;
 use App\Http\Controllers\Api\V1\MediaController;
 use LaravelJsonApi\Laravel\Facades\JsonApiRoute;
 use LaravelJsonApi\Laravel\Routing\ActionRegistrar;
@@ -24,7 +25,8 @@ use App\Http\Controllers\Api\V1\StatementController as V1StatementController;
 |
 */
 
-Route::middleware(['auth:sanctum', ChangeLocaleFromHeader::class])
+// the user's preferred locale is the default, an Accept-Language header (UI language) wins
+Route::middleware(['auth:sanctum', UsePreferredLocale::class, ChangeLocaleFromHeader::class])
     ->prefix('v1')
     ->group(function () {
         Route::post('upload/media', [MediaController::class, 'upload']);

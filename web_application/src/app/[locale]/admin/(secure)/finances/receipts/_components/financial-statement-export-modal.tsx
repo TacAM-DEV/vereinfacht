@@ -1,5 +1,5 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import Text from '@/app/components/Text/Text';
 import {
@@ -23,6 +23,7 @@ interface Props {
 
 export default function FinancialStatementExportModal({ receiptIds }: Props) {
     const t = useTranslations();
+    const locale = useLocale();
     const { toast } = useToast();
     const [isOpen, setIsOpen] = useState(false);
 
@@ -38,6 +39,8 @@ export default function FinancialStatementExportModal({ receiptIds }: Props) {
         const response = await fetch('/api/export/financial-statement', {
             method: 'POST',
             body: formData,
+            // export in the UI language
+            headers: { 'Accept-Language': locale },
         });
 
         if (!response.ok) {

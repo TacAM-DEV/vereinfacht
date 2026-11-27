@@ -13,9 +13,6 @@ class ExportResourceCsv
             throw new \Exception('No resources found for export.');
         }
 
-        // @todo: use current user's locale
-        app()->setLocale('de');
-
         return $this->generateCsv($resources, $resourceName);
     }
 
