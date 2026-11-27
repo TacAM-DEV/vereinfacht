@@ -1,6 +1,8 @@
 describe("Statements visit", () => {
     beforeEach(() => {
         cy.login();
+        // cy.login() only creates the session, it does not open a page
+        cy.visit("/en/admin/dashboard");
     });
 
     it("can navigate to statements", () => {
