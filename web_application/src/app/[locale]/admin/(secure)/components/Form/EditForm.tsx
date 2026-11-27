@@ -8,16 +8,11 @@ import { ResourceName } from '@/resources/resource';
 import { getI18nNamespace } from '@/utils/strings';
 // locale aware: navigates client-side, so the success toast is kept
 import { useRouter } from '@/i18n/navigation';
-import {
-    FormEvent,
-    ReactElement,
-    startTransition,
-    useActionState,
-    useEffect,
-} from 'react';
+import { ReactElement, useActionState, useEffect } from 'react';
 import CancelButton from './CancelButton';
 import FormField from './FormField';
 import SubmitButton from './SubmitButton';
+import { useSubmitWithoutReset } from '@/hooks/useSubmitWithoutReset';
 
 interface Props {
     id: string;
@@ -31,19 +26,12 @@ export default function EditForm({ id, fields, action, resourceName }: Props) {
     const router = useRouter();
     const { toast } = useToast();
     const extendedAction = action.bind(null, id);
-    const [state, formAction, isPending] = useActionState<
-        ActionState,
-        FormData
-    >(extendedAction, {});
+    const [state, formAction] = useActionState<ActionState, FormData>(
+        extendedAction,
+        {},
+    );
 
-    // Submitting via onSubmit instead of <form action>: React resets a form
-    // after its action, which would replace the entered values with the saved
-    // ones when the action returns validation errors.
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        const formData = new FormData(event.currentTarget);
-        startTransition(() => formAction(formData));
-    }
+    const { handleSubmit, isPending } = useSubmitWithoutReset(formAction);
 
     useEffect(() => {
         if (state.message === 'success') {

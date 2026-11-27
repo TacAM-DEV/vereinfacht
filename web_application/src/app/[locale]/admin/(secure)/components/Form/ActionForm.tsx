@@ -6,6 +6,7 @@ import CancelButton from './CancelButton';
 import type { FormActionState } from '@/types/form-actions';
 import FormStateHandler from './FormStateHandler';
 import SubmitButton from './SubmitButton';
+import { useSubmitWithoutReset } from '@/hooks/useSubmitWithoutReset';
 
 type RoutingOnSuccess = 'back' | 'reload';
 
@@ -27,12 +28,13 @@ export default function ActionForm({
     loading = false,
 }: Props) {
     const t = useTranslations();
+    const { handleSubmit, isPending } = useSubmitWithoutReset(action);
     const [routingOnSuccess, setRoutingOnSuccess] =
         useState<RoutingOnSuccess>('back');
 
     return (
         <form
-            action={action}
+            onSubmit={handleSubmit}
             className="col-span-2 container mt-4 flex h-full flex-col gap-8"
         >
             <FormStateHandler
@@ -47,11 +49,14 @@ export default function ActionForm({
                 {type === 'create' && (
                     <SubmitButton
                         title={t('general.save_and_create_another')}
-                        isLoading={loading}
+                        isLoading={loading || isPending}
                         onClick={() => setRoutingOnSuccess('reload')}
                     />
                 )}
-                <SubmitButton title={t('general.save')} isLoading={loading} />
+                <SubmitButton
+                    title={t('general.save')}
+                    isLoading={loading || isPending}
+                />
             </div>
         </form>
     );

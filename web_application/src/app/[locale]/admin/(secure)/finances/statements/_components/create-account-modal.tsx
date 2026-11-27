@@ -24,6 +24,7 @@ import type { FormActionState } from '@/types/form-actions';
 import SubmitButton from '../../../components/Form/SubmitButton';
 import AccountTypeCard from './account-type-card';
 import { useRouter } from 'next/navigation';
+import { useSubmitWithoutReset } from '@/hooks/useSubmitWithoutReset';
 
 export default function CreateAccountModal() {
     const t = useTranslations();
@@ -36,6 +37,7 @@ export default function CreateAccountModal() {
             success: false,
         },
     );
+    const { handleSubmit, isPending } = useSubmitWithoutReset(formAction);
 
     function handleOpenChange(open: boolean) {
         setType(null);
@@ -64,7 +66,8 @@ export default function CreateAccountModal() {
                         ) : (
                             <Text>
                                 {t('finance_account.create_modal.edit_type', {
-                                    type: t(`finance_account.account_type.${type}`,
+                                    type: t(
+                                        `finance_account.account_type.${type}`,
                                     ),
                                 })}
                             </Text>
@@ -81,13 +84,14 @@ export default function CreateAccountModal() {
                         <AccountTypeCard
                             type="bank_account"
                             onClick={() => setType('bank_account')}
-                            title={t('finance_account.account_type.bank_account',
+                            title={t(
+                                'finance_account.account_type.bank_account',
                             )}
                         />
                     </div>
                 ) : (
                     <form
-                        action={formAction}
+                        onSubmit={handleSubmit}
                         className="container flex flex-col gap-8"
                     >
                         <FormStateHandler
@@ -133,12 +137,14 @@ export default function CreateAccountModal() {
                                     <TextInput
                                         id="initialBalance"
                                         name="initialBalance"
-                                        label={t('finance_account.initial_balance.label',
+                                        label={t(
+                                            'finance_account.initial_balance.label',
                                         )}
                                         type="number"
                                         step={0.01}
                                         required
-                                        help={t('resource.fields.currency.help',
+                                        help={t(
+                                            'resource.fields.currency.help',
                                         )}
                                     />
                                 </FormField>
@@ -152,7 +158,10 @@ export default function CreateAccountModal() {
                             >
                                 {capitalizeFirstLetter(t('general.back'))}
                             </Button>
-                            <SubmitButton title={t('general.save')} />
+                            <SubmitButton
+                                isLoading={isPending}
+                                title={t('general.save')}
+                            />
                         </div>
                     </form>
                 )}
