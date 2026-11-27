@@ -42,7 +42,7 @@ export default function FormStateHandler({
                         `notification.resource.${type}`
                     }.success`,
 
-                    // @ts-ignore: state object structure unknown, but spreading it for translation parameters is intended
+                    // @ts-expect-error: state object structure unknown, but spreading it for translation parameters is intended
                     translationKey ? translationParams : { ...state },
                 ),
             };
@@ -74,7 +74,7 @@ export default function FormStateHandler({
                         customNotificationTranslationKey ??
                         `notification.resource.${type}`
                     }.error`,
-                    // @ts-ignore: state object structure unknown, but spreading it for translation parameters is intended
+                    // @ts-expect-error: state object structure unknown, but spreading it for translation parameters is intended
                     translationKey ? translationParams : { ...state },
                 ),
             });

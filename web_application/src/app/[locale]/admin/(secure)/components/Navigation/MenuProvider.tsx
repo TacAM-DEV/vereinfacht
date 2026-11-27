@@ -20,16 +20,15 @@ const MenuContext = createContext<MenuContextType>({
 });
 
 export function MenuProvider({ children }: { children: ReactNode }) {
-    const [isOpen, setIsOpen] = useState(false);
     const pathname = usePathname();
-
-    useEffect(() => {
-        setIsOpen(false);
-    }, [pathname]);
+    // The menu is open on the page where it was opened, so it closes when
+    // the user navigates to another page.
+    const [openOnPathname, setOpenOnPathname] = useState<string | null>(null);
+    const isOpen = openOnPathname === pathname;
 
     useEffect(() => {
         const handleEscape = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') setIsOpen(false);
+            if (event.key === 'Escape') setOpenOnPathname(null);
         };
 
         if (isOpen) {
@@ -48,7 +47,10 @@ export function MenuProvider({ children }: { children: ReactNode }) {
 
     return (
         <MenuContext.Provider
-            value={{ isOpen, toggleMenu: () => setIsOpen(!isOpen) }}
+            value={{
+                isOpen,
+                toggleMenu: () => setOpenOnPathname(isOpen ? null : pathname),
+            }}
         >
             {children}
         </MenuContext.Provider>

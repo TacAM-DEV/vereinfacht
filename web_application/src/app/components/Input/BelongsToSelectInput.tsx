@@ -62,16 +62,17 @@ export default function BelongsToSelectInput<T>({
         [optionLabel, optionDisabled, action],
     );
 
+    // Loads the options on mount and for every search term (debounced).
+    // Fetching from the timeout keeps the state updates out of the effect body.
     useEffect(() => {
-        const handler = setTimeout(() => {
-            fetchOptions(query);
-        }, 400);
+        const handler = setTimeout(
+            () => {
+                fetchOptions(query);
+            },
+            query ? 400 : 0,
+        );
         return () => clearTimeout(handler);
-    }, [query]);
-
-    useEffect(() => {
-        fetchOptions('');
-    }, [fetchOptions]);
+    }, [query, fetchOptions]);
 
     return (
         <NewMultiselectInput
