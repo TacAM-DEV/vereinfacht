@@ -13,6 +13,7 @@ import FormField from '../../../components/Form/FormField';
 import FormStateHandler from '../../../components/Form/FormStateHandler';
 import type { FormActionState } from '@/types/form-actions';
 import SubmitButton from '../../../components/Form/SubmitButton';
+import { useSubmitWithoutReset } from '@/hooks/useSubmitWithoutReset';
 
 interface Props {
     account: TFinanceAccountDeserialized;
@@ -30,9 +31,10 @@ export default function ImportStatementsForm({ account, setIsOpen }: Props) {
             success: false,
         },
     );
+    const { handleSubmit, isPending } = useSubmitWithoutReset(formAction);
 
     return (
-        <form action={formAction} className="container flex flex-col gap-8">
+        <form onSubmit={handleSubmit} className="container flex flex-col gap-8">
             <FormStateHandler
                 state={formState}
                 customNotificationTranslationKey="statement.import.notification"
@@ -63,7 +65,10 @@ export default function ImportStatementsForm({ account, setIsOpen }: Props) {
                 >
                     {capitalizeFirstLetter(t('general.cancel'))}
                 </Button>
-                <SubmitButton title={t('general.import')} />
+                <SubmitButton
+                    isLoading={isPending}
+                    title={t('general.import')}
+                />
             </div>
         </form>
     );

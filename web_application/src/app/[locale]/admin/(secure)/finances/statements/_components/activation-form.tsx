@@ -11,6 +11,7 @@ import FormStateHandler from '../../../components/Form/FormStateHandler';
 import type { FormActionState } from '@/types/form-actions';
 import SubmitButton from '../../../components/Form/SubmitButton';
 import { useRouter } from 'next/navigation';
+import { useSubmitWithoutReset } from '@/hooks/useSubmitWithoutReset';
 
 interface Props {
     account: TFinanceAccountDeserialized;
@@ -30,9 +31,10 @@ export default function ActivationForm({ account, setIsOpen }: Props) {
             success: false,
         },
     );
+    const { handleSubmit, isPending } = useSubmitWithoutReset(formAction);
 
     return (
-        <form action={formAction} className="container flex flex-col gap-8">
+        <form onSubmit={handleSubmit} className="container flex flex-col gap-8">
             <FormStateHandler
                 state={formState}
                 translationKey="finance_account"
@@ -63,11 +65,15 @@ export default function ActivationForm({ account, setIsOpen }: Props) {
                 </Button>
                 {accountStatus === 'active' ? (
                     <SubmitButton
+                        isLoading={isPending}
                         danger={true}
                         title={t('finance_account.deactivate')}
                     />
                 ) : (
-                    <SubmitButton title={t('finance_account.activate')} />
+                    <SubmitButton
+                        isLoading={isPending}
+                        title={t('finance_account.activate')}
+                    />
                 )}
             </div>
         </form>

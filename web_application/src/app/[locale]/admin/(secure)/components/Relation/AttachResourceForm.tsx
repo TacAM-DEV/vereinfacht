@@ -9,6 +9,7 @@ import Button from '@/app/components/Button/Button';
 import SubmitButton from '../Form/SubmitButton';
 import { capitalizeFirstLetter } from '@/utils/strings';
 import TextInput from '@/app/components/Input/TextInput';
+import { useSubmitWithoutReset } from '@/hooks/useSubmitWithoutReset';
 
 interface Props {
     action: FormAction;
@@ -48,11 +49,12 @@ export default function AttachResourceForm({
     onCancel,
 }: Props) {
     const [state, formAction] = useActionState(action, { success: false });
+    const { handleSubmit, isPending } = useSubmitWithoutReset(formAction);
     const t = useTranslations();
 
     return (
         <form
-            action={formAction}
+            onSubmit={handleSubmit}
             className="container flex h-full flex-col gap-8"
         >
             <FormStateHandler
@@ -101,7 +103,7 @@ export default function AttachResourceForm({
                 </Button>
                 <SubmitButton
                     title={submitLabel ?? t('general.save')}
-                    isLoading={false}
+                    isLoading={isPending}
                 />
             </div>
         </form>
