@@ -21,7 +21,9 @@ class Transaction extends Model
         'receipt_id',
         'currency',
         'amount',
-        'currency',
+        'original_currency',
+        'original_amount',
+        'exchange_rate',
         'valued_at',
         'booked_at',
     ];
@@ -34,6 +36,8 @@ class Transaction extends Model
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
             'amount' => MoneyCast::class,
+            'original_amount' => MoneyCast::class.':nullable',
+            'exchange_rate' => 'float',
         ];
     }
 
