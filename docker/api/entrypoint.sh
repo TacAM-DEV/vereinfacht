@@ -19,4 +19,9 @@ echo "DB is ready"
 sleep 1
 php /var/www/html/artisan migrate --force
 
+# This script runs as root, so the caches created above (and files created on a
+# mounted host directory) belong to root. php-fpm runs as ${USER_NAME} and needs
+# to write logs, sessions, caches and compiled views.
+chown -R "${USER_NAME}:${GROUP_NAME}" /var/www/html/storage /var/www/html/bootstrap/cache
+
 exec "$@"
