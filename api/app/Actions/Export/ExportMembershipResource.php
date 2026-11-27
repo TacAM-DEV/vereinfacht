@@ -26,85 +26,85 @@ class ExportMembershipResource extends ExportResourceCsv
     {
         return [
             'id' => [
-                'header' => 'ID',
+                'header' => __('export.id'),
                 'attribute' => 'id',
             ],
             'owner_member_id' => [
-                'header' => 'Owner Member ID',
+                'header' => __('export.owner_member_id'),
                 'attribute' => 'owner_member_id',
             ],
             'owner_name' => [
-                'header' => 'Owner Name',
+                'header' => __('export.owner_name'),
                 'callback' => function ($membership) {
                     return $membership->owner?->full_name ?? '';
                 },
             ],
             'membership_type_id' => [
-                'header' => 'Membership Type ID',
+                'header' => __('export.membership_type_id'),
                 'attribute' => 'membership_type_id',
             ],
             'membership_type' => [
-                'header' => 'Membership Type',
+                'header' => __('export.membership_type'),
                 'callback' => function ($membership) {
                     return $membership->membershipType?->title ?? '';
                 },
             ],
             'payment_period_id' => [
-                'header' => 'Payment Period ID',
+                'header' => __('export.payment_period_id'),
                 'attribute' => 'payment_period_id',
             ],
             'payment_period' => [
-                'header' => 'Payment Period',
+                'header' => __('export.payment_period'),
                 'callback' => function ($membership) {
                     return $membership->paymentPeriod?->title ?? '';
                 },
             ],
             'status' => [
-                'header' => 'Status',
+                'header' => __('export.status'),
                 'attribute' => 'status',
             ],
             'started_at' => [
-                'header' => 'Started At',
+                'header' => __('export.started_at'),
                 'attribute' => 'started_at',
             ],
             'ended_at' => [
-                'header' => 'Ended At',
+                'header' => __('export.ended_at'),
                 'attribute' => 'ended_at',
             ],
             'bank_account_holder' => [
-                'header' => 'Bank Account Holder',
+                'header' => __('export.bank_account_holder'),
                 'attribute' => 'bank_account_holder',
             ],
             'bank_iban' => [
-                'header' => 'Bank IBAN',
+                'header' => __('export.bank_iban'),
                 'attribute' => 'bank_iban',
             ],
             'voluntary_contribution' => [
-                'header' => 'Voluntary Contribution',
+                'header' => __('export.voluntary_contribution'),
                 'attribute' => 'voluntary_contribution',
             ],
             'monthly_fee' => [
-                'header' => 'Monthly Fee',
+                'header' => __('export.monthly_fee'),
                 'callback' => function ($membership) {
                     return $membership->getMonthlyFee();
                 },
             ],
             'members_count' => [
-                'header' => 'Members Count',
+                'header' => __('export.members_count'),
                 'callback' => function ($membership) {
                     return $membership->members?->count() ?? 0;
                 },
             ],
             'notes' => [
-                'header' => 'Notes',
+                'header' => __('export.notes'),
                 'attribute' => 'notes',
             ],
             'created_at' => [
-                'header' => 'Created At',
+                'header' => __('export.created_at'),
                 'attribute' => 'created_at',
             ],
             'updated_at' => [
-                'header' => 'Updated At',
+                'header' => __('export.updated_at'),
                 'attribute' => 'updated_at',
             ],
         ];

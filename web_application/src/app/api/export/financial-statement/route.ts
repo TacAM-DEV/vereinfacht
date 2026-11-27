@@ -37,6 +37,9 @@ export const POST = async (req: NextRequest) => {
             headers: {
                 Authorization: `Bearer ${session.accessToken}`,
                 Accept: 'application/vnd.api+json',
+                // UI language of the export modal; the API only accepts its
+                // supported locales and otherwise uses the user's preferred one
+                'Accept-Language': req.headers.get('accept-language') ?? '',
             },
         },
     );

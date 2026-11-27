@@ -24,51 +24,51 @@ class ExportFinanceContactResource extends ExportResourceCsv
     {
         return [
             'id' => [
-                'header' => 'ID',
+                'header' => __('export.id'),
                 'attribute' => 'id',
             ],
             'contact_type' => [
-                'header' => 'Type',
+                'header' => __('export.type'),
                 'attribute' => 'contact_type',
             ],
             'first_name' => [
-                'header' => 'First Name',
+                'header' => __('export.first_name'),
                 'attribute' => 'first_name',
             ],
             'last_name' => [
-                'header' => 'Last Name',
+                'header' => __('export.last_name'),
                 'attribute' => 'last_name',
             ],
             'company_name' => [
-                'header' => 'Company Name',
+                'header' => __('export.company_name'),
                 'attribute' => 'company_name',
             ],
             'gender' => [
-                'header' => 'Gender',
+                'header' => __('export.gender'),
                 'attribute' => 'gender',
             ],
             'address' => [
-                'header' => 'Address',
+                'header' => __('export.address'),
                 'attribute' => 'address',
             ],
             'zip_code' => [
-                'header' => 'Zip Code',
+                'header' => __('export.zip_code'),
                 'attribute' => 'zip_code',
             ],
             'city' => [
-                'header' => 'City',
+                'header' => __('export.city'),
                 'attribute' => 'city',
             ],
             'country' => [
-                'header' => 'Country',
+                'header' => __('export.country'),
                 'attribute' => 'country',
             ],
             'phone_number' => [
-                'header' => 'Phone Number',
+                'header' => __('export.phone_number'),
                 'attribute' => 'phone_number',
             ],
             'email' => [
-                'header' => 'Email',
+                'header' => __('export.email'),
                 'attribute' => 'email',
             ]
         ];

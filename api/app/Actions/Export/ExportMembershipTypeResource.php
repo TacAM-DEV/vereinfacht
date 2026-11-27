@@ -24,51 +24,51 @@ class ExportMembershipTypeResource extends ExportResourceCsv
     {
         return [
             'id' => [
-                'header' => 'ID',
+                'header' => __('export.id'),
                 'attribute' => 'id',
             ],
             'title' => [
-                'header' => 'Title',
+                'header' => __('export.title'),
                 'attribute' => 'title',
             ],
             'description' => [
-                'header' => 'Description',
+                'header' => __('export.description'),
                 'attribute' => 'description',
             ],
             'admission_fee' => [
-                'header' => 'Admission Fee',
+                'header' => __('export.admission_fee'),
                 'attribute' => 'admission_fee',
             ],
             'monthly_fee' => [
-                'header' => 'Monthly Fee',
+                'header' => __('export.monthly_fee'),
                 'attribute' => 'monthly_fee',
             ],
             'minimum_number_of_members' => [
-                'header' => 'Minimum Number of Members',
+                'header' => __('export.minimum_number_of_members'),
                 'attribute' => 'minimum_number_of_members',
             ],
             'maximum_number_of_members' => [
-                'header' => 'Maximum Number of Members',
+                'header' => __('export.maximum_number_of_members'),
                 'attribute' => 'maximum_number_of_members',
             ],
             'minimum_number_of_divisions' => [
-                'header' => 'Minimum Number of Divisions',
+                'header' => __('export.minimum_number_of_divisions'),
                 'attribute' => 'minimum_number_of_divisions',
             ],
             'maximum_number_of_divisions' => [
-                'header' => 'Maximum Number of Divisions',
+                'header' => __('export.maximum_number_of_divisions'),
                 'attribute' => 'maximum_number_of_divisions',
             ],
             'minimum_number_of_months' => [
-                'header' => 'Minimum Number of Months',
+                'header' => __('export.minimum_number_of_months'),
                 'attribute' => 'minimum_number_of_months',
             ],
             'created_at' => [
-                'header' => 'Created At',
+                'header' => __('export.created_at'),
                 'attribute' => 'created_at',
             ],
             'updated_at' => [
-                'header' => 'Updated At',
+                'header' => __('export.updated_at'),
                 'attribute' => 'updated_at',
             ],
         ];

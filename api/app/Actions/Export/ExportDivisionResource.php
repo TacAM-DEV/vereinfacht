@@ -24,19 +24,19 @@ class ExportDivisionResource extends ExportResourceCsv
     {
         return [
             'id' => [
-                'header' => 'ID',
+                'header' => __('export.id'),
                 'attribute' => 'id',
             ],
             'title' => [
-                'header' => 'Title',
+                'header' => __('export.title'),
                 'attribute' => 'title',
             ],
             'created_at' => [
-                'header' => 'Created At',
+                'header' => __('export.created_at'),
                 'attribute' => 'created_at',
             ],
             'updated_at' => [
-                'header' => 'Updated At',
+                'header' => __('export.updated_at'),
                 'attribute' => 'updated_at',
             ],
         ];

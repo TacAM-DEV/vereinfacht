@@ -26,77 +26,77 @@ class ExportMemberResource extends ExportResourceCsv
     {
         return [
             'id' => [
-                'header' => 'ID',
+                'header' => __('export.id'),
                 'attribute' => 'id',
             ],
             'first_name' => [
-                'header' => 'First Name',
+                'header' => __('export.first_name'),
                 'attribute' => 'first_name',
             ],
             'last_name' => [
-                'header' => 'Last Name',
+                'header' => __('export.last_name'),
                 'attribute' => 'last_name',
             ],
             'membership_id' => [
-                'header' => 'Membership ID',
+                'header' => __('export.membership_id'),
                 'attribute' => 'membership_id',
             ],
             'membership_type' => [
-                'header' => 'Membership Type',
+                'header' => __('export.membership_type'),
                 'callback' => function ($member) {
                     return $member->membership?->membershipType?->title ?? '';
                 },
             ],
             'status' => [
-                'header' => 'Status',
+                'header' => __('export.status'),
                 'attribute' => 'status',
             ],
             'gender' => [
-                'header' => 'Gender',
+                'header' => __('export.gender'),
                 'attribute' => 'gender',
             ],
             'birthday' => [
-                'header' => 'Birthday',
+                'header' => __('export.birthday'),
                 'attribute' => 'birthday',
             ],
             'address' => [
-                'header' => 'Address',
+                'header' => __('export.address'),
                 'attribute' => 'address',
             ],
             'zip_code' => [
-                'header' => 'Zip Code',
+                'header' => __('export.zip_code'),
                 'attribute' => 'zip_code',
             ],
             'city' => [
-                'header' => 'City',
+                'header' => __('export.city'),
                 'attribute' => 'city',
             ],
             'country' => [
-                'header' => 'Country',
+                'header' => __('export.country'),
                 'attribute' => 'country',
             ],
             'email' => [
-                'header' => 'Email',
+                'header' => __('export.email'),
                 'attribute' => 'email',
             ],
             'phone_number' => [
-                'header' => 'Phone Number',
+                'header' => __('export.phone_number'),
                 'attribute' => 'phone_number',
             ],
             'preferred_locale' => [
-                'header' => 'Preferred Locale',
+                'header' => __('export.preferred_locale'),
                 'attribute' => 'preferred_locale',
             ],
             'consented_media_publication_at' => [
-                'header' => 'Media Consent At',
+                'header' => __('export.media_consent_at'),
                 'attribute' => 'consented_media_publication_at',
             ],
             'created_at' => [
-                'header' => 'Created At',
+                'header' => __('export.created_at'),
                 'attribute' => 'created_at',
             ],
             'updated_at' => [
-                'header' => 'Updated At',
+                'header' => __('export.updated_at'),
                 'attribute' => 'updated_at',
             ],
         ];
