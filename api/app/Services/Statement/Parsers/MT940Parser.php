@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\DB;
 use Jejik\MT940\StatementInterface;
 use Jejik\MT940\TransactionInterface;
 use App\Classes\StatementIdentifierGenerator;
-use App\Services\ExchangeRates\EcbExchangeRates;
 use App\Services\Statement\Parsers\Extensions\VRBankParser;
 
 class MT940Parser extends BaseStatementParser
@@ -131,29 +130,13 @@ class MT940Parser extends BaseStatementParser
         ]);
     }
 
-    /**
-     * Amounts are stored in EUR. Other currencies are converted with the ECB
-     * reference rate of the booking day, the original amount and the rate are
-     * kept.
-     */
     protected function amountInEur(Statement $statement, TransactionInterface $transaction, string $currency): array
     {
-        $amount = $transaction->getAmount();
-
-        if ($currency === 'EUR') {
-            return ['currency' => 'EUR', 'amount' => $amount];
-        }
-
-        $date = $transaction->getBookDate() ?? $transaction->getValueDate() ?? $statement->date;
-        $rate = app(EcbExchangeRates::class)->rateFor($currency, $date);
-
-        return [
-            'currency' => 'EUR',
-            'amount' => round($amount / $rate, 2),
-            'original_currency' => $currency,
-            'original_amount' => $amount,
-            'exchange_rate' => $rate,
-        ];
+        return $this->convertToEur(
+            $transaction->getAmount(),
+            $currency,
+            $transaction->getBookDate() ?? $transaction->getValueDate() ?? $statement->date,
+        );
     }
 
     protected function isUnsupportedCollectiveTransfer(TransactionInterface $transaction): bool
