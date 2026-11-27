@@ -8,7 +8,12 @@ permissions:
   pull-requests: write
 
 jobs:
+  # Tests, type check and build have to pass before a release is prepared.
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   prepare-release:
+    needs: ci
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

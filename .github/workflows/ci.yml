@@ -1,16 +1,12 @@
 name: CI
 
-# Runs on every push (all branches), so problems show up before merging into main.
+# Runs only when a release is prepared (called by release.yml, the release is
+# only prepared if CI passes) or when started manually:
+#   gh workflow run ci.yml --ref <branch>
+# Not on every push, so day-to-day development is not slowed down.
 on:
-  push:
-  pull_request:
+  workflow_call:
   workflow_dispatch:
-
-# A newer push to a feature branch cancels the older run there. On main every
-# commit gets its own complete run, so a broken commit is always visible.
-concurrency:
-  group: ci-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
