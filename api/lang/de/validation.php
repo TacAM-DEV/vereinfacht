@@ -143,6 +143,7 @@ return [
     'url' => ':Attribute muss eine URL sein.',
     'uuid' => ':Attribute muss ein UUID sein.',
     'attributes' => [
+        'accountNumber' => 'Kontonummer',
         'address' => 'Adresse',
         'affiliate_url' => 'Affiliate-URL',
         'age' => 'Alter',
