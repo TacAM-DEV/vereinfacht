@@ -10,6 +10,8 @@ use Genkgo\Camt\Config;
 use Genkgo\Camt\Reader;
 use App\Models\Statement;
 use Genkgo\Camt\DTO\Entry;
+use Genkgo\Camt\DTO\EntryTransactionDetail;
+use Money\Money;
 use App\Models\Transaction;
 use Genkgo\Camt\DTO\IbanAccount;
 use Illuminate\Support\Facades\DB;
@@ -86,7 +88,7 @@ class CAMTParser extends BaseStatementParser
             $this->incrementCreated();
 
             foreach ($transactionDetails as $transactionDetail) {
-                $this->createTransaction($statement, $transactionDetail, $currency);
+                $this->createTransaction($statement, $transactionDetail, $currency, $this->detailAmount($transactionDetail));
             }
         } else {
             // Individual statement
@@ -111,12 +113,27 @@ class CAMTParser extends BaseStatementParser
             $this->incrementCreated();
 
             if ($transactionDetail) {
-                $this->createTransaction($statement, $transactionDetail, $currency);
+                $this->createTransaction(
+                    $statement,
+                    $transactionDetail,
+                    $currency,
+                    $this->detailAmount($transactionDetail) ?? $entry->getAmount(),
+                );
             }
         }
     }
 
-    private function createTransaction(Statement $statement, $transactionDetail, string $currency): void
+    /**
+     * The amount of a transaction detail: `TxDtls/Amt` (camt.053.001.04 and
+     * later) or `TxDtls/AmtDtls/TxAmt/Amt` (camt.053.001.02), both signed by
+     * the debit/credit indicator of the entry.
+     */
+    private function detailAmount(EntryTransactionDetail $transactionDetail): ?Money
+    {
+        return $transactionDetail->getAmount() ?? $transactionDetail->getAmountDetails();
+    }
+
+    private function createTransaction(Statement $statement, $transactionDetail, string $currency, ?Money $amount): void
     {
         $relatedParty = $transactionDetail->getRelatedParties()[0] ?? null;
         $remittanceInfo = $transactionDetail->getRemittanceInformation();
@@ -129,7 +146,8 @@ class CAMTParser extends BaseStatementParser
             'bank_account_holder' => $this->getAccountHolder($relatedParty),
             'statement_id' => $statement->id,
             ...$this->convertToEur(
-                $this->convertAmount($transactionDetail->getAmount()->getAmount()),
+                $this->convertAmount($amount?->getAmount()
+                    ?? throw new Exception('Transaction without amount.')),
                 $currency,
                 $statement->date,
             ),

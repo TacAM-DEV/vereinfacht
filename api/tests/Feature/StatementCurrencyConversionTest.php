@@ -37,6 +37,8 @@ class StatementCurrencyConversionTest extends TestCase
         return [
             'MT940' => [MT940Parser::class, 'mt940-%s.sta'],
             'CAMT' => [CAMTParser::class, 'camt053-%s.xml'],
+            // amounts of the transaction details in TxDtls/AmtDtls instead of TxDtls/Amt
+            'CAMT 001.02' => [CAMTParser::class, 'camt053v02-%s.xml'],
         ];
     }
 
