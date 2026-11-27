@@ -4,6 +4,7 @@ import type { ActionState } from '@/types/form-actions';
 import { ZodObject } from 'zod';
 import { routing } from '@/i18n/routing';
 import { mapJsonApiErrors } from '@/lib/api/utils';
+import { getZodErrorMap } from '@/lib/zod-error-map';
 import { ValidationError } from '@/services/json-api';
 
 function getFormData(schema: ZodObject, formData: FormData) {
@@ -43,7 +44,9 @@ export async function validateAndRunAction(
     action: (data: object) => void,
     onSuccess?: () => void,
 ): Promise<ActionState> {
-    const validatedFields = schema.safeParse(getFormData(schema, formData));
+    const validatedFields = schema.safeParse(getFormData(schema, formData), {
+        error: await getZodErrorMap(),
+    });
 
     if (!validatedFields.success) {
         return {
