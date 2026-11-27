@@ -1,0 +1,123 @@
+name: CI
+
+# Runs on every push (all branches), so problems show up before merging into main.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  api-tests:
+    name: API tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          # same version and extensions as docker/api/api.Dockerfile
+          php-version: '8.3'
+          extensions: pdo_sqlite, sqlite3, intl, gd, zip, bcmath, exif, imagick
+          coverage: none
+
+      - name: Cache composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('api/composer.lock') }}
+
+      - name: Install composer dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      # Filament uses a vite theme, views fail to render without the build manifest.
+      - name: Build API assets
+        run: npm ci && npm run build
+
+      # Uses .env.testing (sqlite in memory) via APP_ENV=testing from phpunit.xml.
+      - name: Run tests
+        run: php artisan test
+
+  web-application:
+    name: Web application (types and build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web_application
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: web_application/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npx tsc --noEmit -p .
+
+      - name: Production build
+        run: |
+          cp .env.local.example .env.local
+          npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+
+  # Report only for now: the codebase does not pass these checks yet. Remove
+  # continue-on-error once the existing findings are cleaned up.
+  code-style:
+    name: Code style (report only)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, gd, zip, bcmath, exif
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: web_application/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          (cd api && composer install --no-interaction --no-progress --prefer-dist)
+          (cd web_application && npm ci)
+
+      - name: Pint (PHP)
+        working-directory: api
+        run: vendor/bin/pint --test
+        continue-on-error: true
+
+      - name: ESLint
+        working-directory: web_application
+        run: npx eslint . --quiet
+        continue-on-error: true
+
+      - name: Prettier
+        working-directory: web_application
+        run: npx prettier --check .
+        continue-on-error: true
