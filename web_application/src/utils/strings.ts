@@ -54,5 +54,9 @@ export function toCamelCase(string: string) {
 }
 
 export function getI18nNamespace(resourceName: string) {
-    return kebabToSnakeCase(camelCaseToSnakeCase(singularize(resourceName)));
+    // nested routes like "finances/contacts" use the namespace of their last
+    // segment ("contact")
+    const name = resourceName.split('/').pop() ?? resourceName;
+
+    return kebabToSnakeCase(camelCaseToSnakeCase(singularize(name)));
 }
