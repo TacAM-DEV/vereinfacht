@@ -65,14 +65,69 @@ Cypress.Commands.add("localizeBaseUrl", (overrideLocale?: string) => {
     Cypress.config("baseUrl", localizedUrl);
 });
 
+// Logs in via the NextAuth API instead of the form (the form itself is tested
+// in club-admin/login.cy.ts): fast, and independent of page hydration.
+// The session is cached for the whole run, because the API allows only
+// 5 logins per minute (throttle:auth) and every login comes from the same IP.
 Cypress.Commands.add(
     "login",
     (username = "club-admin-1@example.org", password = "password") => {
-        cy.visit("/login");
-        cy.url().should("contain", "/en/admin/auth/login");
-        cy.get('[data-cy="email"]').type(username);
-        cy.get('[data-cy="password"]').type(password);
-        cy.get('[data-cy="submit-login-form"]').click();
-        cy.url().should("include", "/dashboard");
+        // origin only: localizeBaseUrl() appends the locale to baseUrl
+        const origin = new URL(Cypress.config("baseUrl") as string).origin;
+
+        cy.session(
+            ["login", username],
+            () => {
+                cy.request(`${origin}/api/auth/csrf`).then(({ body }) =>
+                    cy.request({
+                        method: "POST",
+                        url: `${origin}/api/auth/callback/credentials`,
+                        form: true,
+                        body: {
+                            csrfToken: body.csrfToken,
+                            email: username,
+                            password,
+                            json: "true",
+                        },
+                    }),
+                );
+            },
+            {
+                cacheAcrossSpecs: true,
+                validate() {
+                    cy.request(`${origin}/api/auth/session`)
+                        .its("body.user")
+                        .should("exist");
+                },
+            },
+        );
     },
+);
+
+// Wait until React has hydrated the page (data-hydrated is set by
+// HydrationMarker in the web application). Without it, clicks on the dev
+// server can get lost and forms are submitted natively.
+// Plain polling instead of cy.get(): nested cy commands inside an overwritten
+// visit block the command queue.
+Cypress.Commands.overwrite("visit", (originalFn, url, options) =>
+    originalFn(url, options).then(
+        (win) =>
+            new Cypress.Promise((resolve, reject) => {
+                const started = Date.now();
+                const check = () => {
+                    if (win.document.documentElement.dataset.hydrated) {
+                        resolve(win);
+                    } else if (Date.now() - started > 30000) {
+                        reject(
+                            new Error(
+                                "Page did not hydrate within 30s (html[data-hydrated] missing)",
+                            ),
+                        );
+                    } else {
+                        setTimeout(check, 50);
+                    }
+                };
+                check();
+            }),
+    ),
 );

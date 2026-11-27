@@ -47,7 +47,10 @@ export default function LoginForm() {
 
     return (
         <>
+            {/* method="post": if the form is submitted before hydration, the
+                credentials must not end up in the URL (logs, browser history) */}
             <form
+                method="post"
                 onSubmit={handleSubmit}
                 className="shadow-card-sm mx-auto flex w-full max-w-sm flex-col space-y-4 rounded-xl p-6"
             >

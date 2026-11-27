@@ -12,6 +12,7 @@ import { Toaster } from '@/hooks/toast/toaster';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { cn } from '@/utils/shadcn';
 import ThemeProvider from '@/app/components/ThemeProvider';
+import HydrationMarker from '@/app/components/HydrationMarker';
 
 interface Props {
     children: ReactNode;
@@ -63,6 +64,7 @@ export default async function LocaleLayout({ children, params }: Props) {
                     <NextIntlClientProvider locale={locale} messages={messages}>
                         <NuqsAdapter>{children}</NuqsAdapter>
                         <Toaster />
+                        <HydrationMarker />
                     </NextIntlClientProvider>
                 </ThemeProvider>
             </body>

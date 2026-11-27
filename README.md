@@ -204,12 +204,9 @@ cd api
 php artisan test
 ```
 
-> [!NOTE]
-> This repository does not yet include the End-to-End testing functionality described below. It will be included in the future.
-
 #### End-to-End (web frontend)
 
-We're using Cypress for End-to-End testing the web frontend areas of this project. Running tests successfully requires a database seeded with the `FakeDatabaseSeeder.php`, which is not being done automatically.
+We're using Cypress for End-to-End testing the web frontend areas of this project. Running tests successfully requires a database seeded with the `FakeDatabaseSeeder.php` and the API token in `e2e/cypress.env.json` – `./setup.sh` does both.
 
 > [!WARNING]
 > After running the Cypress End-to-End test suite, the database state is neither reset nor does it run with a separate testing database. This is different from the behavior of the PHPUnit tests in the `api` project. Keep that in mind when running the tests on your local copy of the application.
@@ -218,12 +215,22 @@ In order to use the component testing feature of Cypress, we would need to integ
 
 #### While developing
 
-To run the tests, you'll first need to run a development process of the web_application app from the tooling container and make sure, the project is reachable under http://localhost:3000. Afterwards you can run the tests headlessly by entering `npm run test` from the `e2e` container:
+To run the tests, you'll first need to run a development process of the web_application app from the tooling container and make sure, the project is reachable under http://localhost:3000. Afterwards start the `e2e` container and run the tests headlessly:
 
 ```sh
-docker compose exec e2e bash
-npm run test
+# --no-deps: do not recreate the tooling container (it runs the dev server)
+docker compose up -d --build --no-deps e2e
+docker compose exec e2e npm run test
+
+# a single spec
+docker compose exec e2e npm run test -- --spec cypress/e2e/club-admin/login.cy.ts
 ```
+
+Notes:
+
+- The tests run in Electron (Cypress' default browser). With `--browser chrome`, Cypress 16.2 crashes when switching to the second spec file ("* is not a valid URL").
+- `cy.visit()` waits until the page is hydrated (`data-hydrated` on `<html>`, set by `HydrationMarker`), so clicks are not lost on the dev server.
+- `cy.login()` logs in via the NextAuth API and caches the session for the whole run: the API allows only 5 logins per minute.
 
 #### Using the Cypress GUI
 
