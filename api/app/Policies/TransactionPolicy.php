@@ -26,10 +26,10 @@ class TransactionPolicy
     public function view(User $user, Transaction $transaction): bool
     {
         if ($user instanceof Club) {
-            return $user->id === $transaction->statement->club_id;
+            return $user->id === $transaction->statement?->club_id;
         }
 
-        return $user->can('view transactions') && $transaction->statement->club_id === getPermissionsTeamId();
+        return $user->can('view transactions') && $transaction->statement?->club_id === getPermissionsTeamId();
     }
 
     /**
@@ -54,10 +54,10 @@ class TransactionPolicy
         }
 
         if ($user instanceof Club) {
-            return $user->id === $transaction->statement->club_id;
+            return $user->id === $transaction->statement?->club_id;
         }
 
-        return $user->can('update transactions') && $transaction->statement->club_id === getPermissionsTeamId();
+        return $user->can('update transactions') && $transaction->statement?->club_id === getPermissionsTeamId();
     }
 
     /**

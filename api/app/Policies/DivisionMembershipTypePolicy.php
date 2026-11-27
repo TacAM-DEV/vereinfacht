@@ -26,10 +26,10 @@ class DivisionMembershipTypePolicy
     public function view(User $user, DivisionMembershipType $divisionMembershipType): bool
     {
         if ($user instanceof Club) {
-            return $user->id === $divisionMembershipType->division->club_id;
+            return $user->id === $divisionMembershipType->division?->club_id;
         }
 
-        return ($user->can('view divisions') && $user->can('view membershipTypes')) && $divisionMembershipType->division->club_id === getPermissionsTeamId();
+        return ($user->can('view divisions') && $user->can('view membershipTypes')) && $divisionMembershipType->division?->club_id === getPermissionsTeamId();
     }
 
     /**
@@ -50,10 +50,10 @@ class DivisionMembershipTypePolicy
     public function update(User $user, DivisionMembershipType $divisionMembershipType): bool
     {
         if ($user instanceof Club) {
-            return $user->id === $divisionMembershipType->division->club_id;
+            return $user->id === $divisionMembershipType->division?->club_id;
         }
 
-        return ($user->can('update divisions') && $user->can('update membershipTypes')) && $divisionMembershipType->division->club_id === getPermissionsTeamId();
+        return ($user->can('update divisions') && $user->can('update membershipTypes')) && $divisionMembershipType->division?->club_id === getPermissionsTeamId();
     }
 
     /**
@@ -62,9 +62,9 @@ class DivisionMembershipTypePolicy
     public function delete(User $user, DivisionMembershipType $divisionMembershipType): bool
     {
         if ($user instanceof Club) {
-            return $user->id === $divisionMembershipType->division->club_id;
+            return $user->id === $divisionMembershipType->division?->club_id;
         }
 
-        return ($user->can('update divisions') && $user->can('update membershipTypes')) && $divisionMembershipType->division->club_id === getPermissionsTeamId();
+        return ($user->can('update divisions') && $user->can('update membershipTypes')) && $divisionMembershipType->division?->club_id === getPermissionsTeamId();
     }
 }
