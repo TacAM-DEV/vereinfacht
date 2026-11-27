@@ -254,6 +254,7 @@
         "try_again": "Try again",
         "reference": "Error ID: {digest}",
         "unknown": "Unknown error",
+        "too_many_requests": "Too many requests in a short time. Please wait a moment and try again.",
         "validation": {
             "general": "Validation failed. Please check your input.",
             "iban": "Please enter a valid IBAN."

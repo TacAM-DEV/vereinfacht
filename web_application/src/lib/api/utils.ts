@@ -39,6 +39,17 @@ export class ApiValidationError extends Error {
 }
 
 /**
+ * Thrown when the API rate limit is exceeded (HTTP 429), so that the actions
+ * can show a "please wait" message instead of an unknown error.
+ */
+export class ApiRateLimitError extends Error {
+    constructor() {
+        super('API rate limit exceeded');
+        this.name = 'ApiRateLimitError';
+    }
+}
+
+/**
  * Maps JSON:API errors to form field errors, e.g. the pointer
  * "/data/attributes/iban" to the field "iban". Errors without a pointer are
  * collected under "general".
@@ -108,6 +119,10 @@ export function handleApiResponse<T>(
             throw new ApiValidationError(mapJsonApiErrors(response.error));
         }
 
+        if (response.response?.status === 429) {
+            throw new ApiRateLimitError();
+        }
+
         if (response.response?.status && response.response.status >= 500) {
             const error = new Error(
                 'Server error - please try again later',
@@ -170,7 +185,15 @@ export function createAuthenticatedAction<TInput, TOutput>(
 
             console.error(`Error ${action}ing ${resource}.`, error);
 
-            throw new Error((await getTranslations())('error.unknown'));
+            const t = await getTranslations();
+
+            throw new Error(
+                t(
+                    error instanceof ApiRateLimitError
+                        ? 'error.too_many_requests'
+                        : 'error.unknown',
+                ),
+            );
         }
     };
 }
@@ -213,7 +236,15 @@ export function createAuthenticatedActionWithOptionalParams<TInput, TOutput>(
 
             console.error(`Error ${action}ing ${resource}.`, error);
 
-            throw new Error((await getTranslations())('error.unknown'));
+            const t = await getTranslations();
+
+            throw new Error(
+                t(
+                    error instanceof ApiRateLimitError
+                        ? 'error.too_many_requests'
+                        : 'error.unknown',
+                ),
+            );
         }
     };
 }
@@ -248,7 +279,15 @@ export function createSimpleAuthenticatedAction<TOutput>(
 
             console.error(`Error ${action}ing ${resource}.`, error);
 
-            throw new Error((await getTranslations())('error.unknown'));
+            const t = await getTranslations();
+
+            throw new Error(
+                t(
+                    error instanceof ApiRateLimitError
+                        ? 'error.too_many_requests'
+                        : 'error.unknown',
+                ),
+            );
         }
     };
 }
