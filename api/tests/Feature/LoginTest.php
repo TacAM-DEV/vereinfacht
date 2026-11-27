@@ -62,4 +62,26 @@ class LoginTest extends TestCase
 
         $response->assertStatus(200);
     }
+
+    public function test_wrong_credentials_return_a_translated_message(): void
+    {
+        $user = User::factory()->create([
+            'password' => bcrypt('password'),
+        ]);
+
+        foreach (['de' => 'auth.failed', 'en' => 'auth.failed'] as $locale => $key) {
+            $response = $this
+                ->withHeader('Accept-Language', $locale)
+                ->post('/api/v1/users/login', [
+                    'email' => $user->email,
+                    'password' => 'wrong-password',
+                ]);
+
+            $response->assertStatus(422);
+            $this->assertSame(
+                trans($key, [], $locale),
+                $response->json('errors.0.detail'),
+            );
+        }
+    }
 }

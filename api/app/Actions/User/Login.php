@@ -29,20 +29,20 @@ class Login
 
         if (!$user || !Hash::check($credentials['password'], $user->password)) {
             throw ValidationException::withMessages([
-                'email' => ['The provided credentials are incorrect.'],
+                'email' => [__('auth.failed')],
             ]);
         }
 
         $club = $user->getDefaultClub();
 
         if (!$club) {
-            throw new AuthorizationException('The user has no association to any club.');
+            throw new AuthorizationException(__('auth.no_club'));
         }
 
         setPermissionsTeamId($club);
 
         if (!$user->hasRole('club admin')) {
-            throw new AuthorizationException('Only club admins are allowed to login.');
+            throw new AuthorizationException(__('auth.club_admins_only'));
         }
 
         return new LoginActionResult(

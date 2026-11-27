@@ -19,6 +19,8 @@ export const authOptions = {
                     type: 'email',
                 },
                 password: { type: 'password' },
+                // UI language, so the API returns translated login errors
+                locale: { type: 'text' },
             },
 
             async authorize(credentials) {
@@ -28,7 +30,13 @@ export const authOptions = {
                 };
 
                 try {
-                    const response = new AdminApi().login(data);
+                    const api = new AdminApi();
+
+                    if (credentials?.locale) {
+                        api.setLocale(credentials.locale);
+                    }
+
+                    const response = api.login(data);
 
                     return response;
                 } catch (error: any) {
