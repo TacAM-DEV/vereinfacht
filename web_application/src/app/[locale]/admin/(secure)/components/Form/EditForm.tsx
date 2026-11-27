@@ -6,9 +6,15 @@ import MessageBox from '@/app/components/MessageBox';
 import { useToast } from '@/hooks/toast/use-toast';
 import { ResourceName } from '@/resources/resource';
 import { getI18nNamespace } from '@/utils/strings';
-import { useRouter } from 'next/navigation';
-import { ReactElement, useEffect } from 'react';
-import { useActionState } from 'react';
+// locale aware: navigates client-side, so the success toast is kept
+import { useRouter } from '@/i18n/navigation';
+import {
+    FormEvent,
+    ReactElement,
+    startTransition,
+    useActionState,
+    useEffect,
+} from 'react';
 import CancelButton from './CancelButton';
 import FormField from './FormField';
 import SubmitButton from './SubmitButton';
@@ -25,10 +31,19 @@ export default function EditForm({ id, fields, action, resourceName }: Props) {
     const router = useRouter();
     const { toast } = useToast();
     const extendedAction = action.bind(null, id);
-    const [state, formAction] = useActionState<ActionState, FormData>(
-        extendedAction,
-        {},
-    );
+    const [state, formAction, isPending] = useActionState<
+        ActionState,
+        FormData
+    >(extendedAction, {});
+
+    // Submitting via onSubmit instead of <form action>: React resets a form
+    // after its action, which would replace the entered values with the saved
+    // ones when the action returns validation errors.
+    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        startTransition(() => formAction(formData));
+    }
 
     useEffect(() => {
         if (state.message === 'success') {
@@ -55,11 +70,10 @@ export default function EditForm({ id, fields, action, resourceName }: Props) {
             });
             return;
         }
-        // api errors are handled by the api service and currently render general error page
     }, [state.errors, state.message]);
 
     return (
-        <form action={formAction} className="flex flex-col gap-8">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-8">
             <div className="grid gap-x-12 gap-y-4 lg:grid-cols-2">
                 {fields.map((field, index) => (
                     <FormField
@@ -79,7 +93,7 @@ export default function EditForm({ id, fields, action, resourceName }: Props) {
             )}
             <div className="flex gap-4 self-end">
                 <CancelButton />
-                <SubmitButton title={t('general.save')} />
+                <SubmitButton title={t('general.save')} isLoading={isPending} />
             </div>
         </form>
     );

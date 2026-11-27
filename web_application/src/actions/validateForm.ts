@@ -3,6 +3,8 @@
 import type { ActionState } from '@/types/form-actions';
 import { ZodObject } from 'zod';
 import { routing } from '@/i18n/routing';
+import { mapJsonApiErrors } from '@/lib/api/utils';
+import { ValidationError } from '@/services/json-api';
 
 function getFormData(schema: ZodObject, formData: FormData) {
     const result: { [key: string]: string | object } = {};
@@ -52,13 +54,25 @@ export async function validateAndRunAction(
 
     const data = validatedFields.data;
 
-    await action(data);
+    try {
+        await action(data);
+    } catch (error) {
+        // show validation errors of the API at the fields instead of the
+        // error page, e.g. a URL the frontend check accepts but the API not
+        if (error instanceof ValidationError) {
+            return {
+                message: 'error.validation.general',
+                errors: mapJsonApiErrors(error),
+            };
+        }
+
+        throw error;
+    }
 
     if (onSuccess) {
         onSuccess();
     }
 
-    // @TODO: Add success feedback
     return {
         message: 'success',
     };
