@@ -25,6 +25,10 @@ class UserPolicy
      */
     public function view(User $user, UserModel $model): bool
     {
+        if ($this->isProtectedSuperAdmin($user, $model)) {
+            return false;
+        }
+
         if ($user instanceof Club) {
             return $model->clubs->contains('id', $user->id);
         }
@@ -49,6 +53,10 @@ class UserPolicy
      */
     public function update(User $user, UserModel $model): bool
     {
+        if ($this->isProtectedSuperAdmin($user, $model)) {
+            return false;
+        }
+
         if ($user instanceof Club) {
             return $model->clubs->contains('id', $user->id);
         }
@@ -61,6 +69,10 @@ class UserPolicy
      */
     public function delete(User $user, UserModel $model): bool
     {
+        if ($this->isProtectedSuperAdmin($user, $model)) {
+            return false;
+        }
+
         if ($user instanceof Club) {
             return $model->clubs->contains('id', $user->id);
         }
@@ -82,5 +94,17 @@ class UserPolicy
     public function forceDelete(User $user, UserModel $model): bool
     {
         return false;
+    }
+
+    /**
+     * Super admin accounts may only be viewed or changed by super admins.
+     */
+    private function isProtectedSuperAdmin(User $user, UserModel $model): bool
+    {
+        if (! $model->isSuperAdmin()) {
+            return false;
+        }
+
+        return ! ($user instanceof UserModel && $user->isSuperAdmin());
     }
 }
