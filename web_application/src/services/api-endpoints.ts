@@ -124,6 +124,10 @@ export class ApiEndpoints extends JsonApi {
         return await this.post('members', serializedData);
     }
 
+    async deleteMember(id: string) {
+        return await this.delete(`members/${id}`);
+    }
+
     async attachMemberToDivisions(memberId: string, divisions: Division[]) {
         return await this.post(
             `members/${memberId}/relationships/divisions`,
@@ -150,6 +154,10 @@ export class ApiEndpoints extends JsonApi {
             },
         });
         return await this.post('memberships', serializedData);
+    }
+
+    async deleteMembership(id: string) {
+        return await this.delete(`memberships/${id}`);
     }
 
     async updateMembership<T>(data: UpdateData) {
