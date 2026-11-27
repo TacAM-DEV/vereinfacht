@@ -115,14 +115,18 @@ services:
     build:
       context: .
       dockerfile: ./docker/e2e/e2e.Dockerfile
+    # The tests run against the dev server in the tooling container
+    # (baseUrl http://tooling:3000, see e2e/cypress.config.ts).
     depends_on:
-      - web_application
+      - tooling
       - api
       - database
     networks:
       - stack
     tty: true
     working_dir: /var/www/html/e2e
+    # node_modules live in /var/www/html/node_modules inside the image,
+    # so mounting the specs here does not hide them (see docker/e2e/e2e.Dockerfile).
     volumes:
-      - ./e2e:/var/www/html
+      - ./e2e:/var/www/html/e2e
     restart: always

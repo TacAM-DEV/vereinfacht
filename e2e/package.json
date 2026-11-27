@@ -1,6 +1,6 @@
 {
     "scripts": {
-        "test": "npx cypress run --browser chrome --config video=false",
+        "test": "npx cypress run --config video=false",
         "open": "npx cypress open --config baseUrl=http://localhost:3000 --env apiUrl=http://localhost:3001/api/v1"
     },
     "devDependencies": {
