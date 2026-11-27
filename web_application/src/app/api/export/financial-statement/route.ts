@@ -1,4 +1,5 @@
 import { exportFinancialStatementSchema } from '@/actions/financialStatement/export.schema';
+import { clubHeader } from '@/utils/club-header';
 import { auth } from '@/utils/auth';
 import { redirect } from 'next/navigation';
 import { NextRequest, NextResponse } from 'next/server';
@@ -36,6 +37,7 @@ export const POST = async (req: NextRequest) => {
             body: formData,
             headers: {
                 Authorization: `Bearer ${session.accessToken}`,
+                ...clubHeader(session.club_id),
                 Accept: 'application/vnd.api+json',
                 // UI language of the export modal; the API only accepts its
                 // supported locales and otherwise uses the user's preferred one

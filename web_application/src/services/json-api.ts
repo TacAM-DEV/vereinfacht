@@ -4,6 +4,7 @@ import {
     serialize,
     SerializeOptions,
 } from 'jsonapi-fractal';
+import { clubHeader } from '@/utils/club-header';
 
 interface JsonApiValidationErrorObject {
     detail: string;
@@ -39,6 +40,8 @@ export class JsonApi {
         private baseUrl: string,
         private bearerToken: string,
         public locale: string,
+        // club to manage (admin requests), sent as X-Club-Id header
+        private clubId?: string | number,
     ) {}
 
     setLocale(locale: string) {
@@ -64,7 +67,7 @@ export class JsonApi {
         }
     }
 
-    private async request({
+    protected async request({
         method,
         path,
         data,
@@ -79,6 +82,7 @@ export class JsonApi {
                 Accept: 'application/vnd.api+json',
                 'Accept-Language': this.locale,
                 Authorization: `Bearer ${this.bearerToken}`,
+                ...clubHeader(this.clubId),
                 Origin: this.baseUrl,
                 ...headers,
             },

@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { clubHeader } from '@/utils/club-header';
 import { auth } from '@/utils/auth';
 import { redirect } from 'next/navigation';
 
@@ -18,6 +19,7 @@ export async function GET(
         {
             headers: {
                 Authorization: `Bearer ${session.accessToken}`,
+                ...clubHeader(session.club_id),
             },
         },
     );

@@ -1,9 +1,11 @@
 import createClient from 'openapi-fetch';
 import type { paths } from '@/types/schema_v1';
+import { clubHeader } from '@/utils/club-header';
 
 export const createServerClient = (
     bearerToken: string,
     locale: string = 'de', // @todo: use current user's locale
+    clubId?: string | number,
 ) => {
     return createClient<paths>({
         querySerializer: {
@@ -18,6 +20,7 @@ export const createServerClient = (
             Accept: 'application/vnd.api+json',
             'Accept-Language': locale,
             Authorization: `Bearer ${bearerToken}`,
+            ...clubHeader(clubId),
         },
     });
 };

@@ -46,11 +46,24 @@ export const authOptions = {
         }),
     ],
     callbacks: {
-        async jwt({ token, user }) {
+        async jwt({ token, user, trigger, session }) {
             if (user) {
                 token.accessToken = user.meta.token;
                 token.club_id = user.meta.club_id;
                 token.user = user.data;
+            }
+
+            // club switcher: useSession().update({ club_id }) – only clubs
+            // the API lists as managed by the user are accepted
+            if (trigger === 'update' && session?.club_id) {
+                const clubId = session.club_id.toString();
+                const { data: clubs } = await new AdminApi(
+                    token.accessToken as string,
+                ).getManagedClubs();
+
+                if (clubs.some((club) => club.id === clubId)) {
+                    token.club_id = clubId;
+                }
             }
 
             return token;

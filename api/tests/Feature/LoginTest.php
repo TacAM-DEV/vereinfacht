@@ -84,4 +84,29 @@ class LoginTest extends TestCase
             );
         }
     }
+
+    public function test_login_starts_in_a_club_the_user_manages(): void
+    {
+        $password = 'password';
+        $user = User::factory()->create([
+            'password' => bcrypt($password),
+        ]);
+        [$treasurerClub, $adminClub] = Club::factory(2)->create();
+
+        // first club: no club admin role, which used to block the login
+        setPermissionsTeamId($treasurerClub);
+        $user->assignRole('club treasurer');
+        setPermissionsTeamId($adminClub);
+        $user->assignRole('club admin');
+        setPermissionsTeamId(null);
+
+        $response = $this
+            ->post('/api/v1/users/login', [
+                'email' => $user->email,
+                'password' => $password,
+            ]);
+
+        $response->assertStatus(200);
+        $this->assertEquals($adminClub->id, $response->json('meta.club_id'));
+    }
 }

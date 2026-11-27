@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\StatementController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\ExportTableController;
+use App\Http\Controllers\ManagedClubsController;
 use App\Http\Middleware\ChangeLocaleFromHeader;
 use App\Http\Middleware\UsePreferredLocale;
 use App\Http\Controllers\Api\V1\MediaController;
@@ -29,6 +30,7 @@ use App\Http\Controllers\Api\V1\StatementController as V1StatementController;
 Route::middleware(['auth:sanctum', UsePreferredLocale::class, ChangeLocaleFromHeader::class])
     ->prefix('v1')
     ->group(function () {
+        Route::get('managed-clubs', ManagedClubsController::class);
         Route::post('upload/media', [MediaController::class, 'upload']);
         Route::get('media/{media}/download', [MediaController::class, 'download'])->name('media.download');
         Route::get('media/{media}/preview', [MediaController::class, 'preview'])->name('media.preview');

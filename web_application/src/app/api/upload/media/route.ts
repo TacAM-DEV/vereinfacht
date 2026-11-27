@@ -1,4 +1,5 @@
 import { uploadSchema } from '@/actions/media/upload.schema';
+import { clubHeader } from '@/utils/club-header';
 import { auth } from '@/utils/auth';
 import { redirect } from 'next/navigation';
 import { NextRequest, NextResponse } from 'next/server';
@@ -51,6 +52,7 @@ export const POST = async (req: NextRequest) => {
             body: forwardData,
             headers: {
                 Authorization: `Bearer ${session.accessToken}`,
+                ...clubHeader(session.club_id),
                 Accept: 'application/vnd.api+json',
             },
         },

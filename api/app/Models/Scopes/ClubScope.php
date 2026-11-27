@@ -43,6 +43,8 @@ class ClubScope implements Scope
         // the JSON api request.
         // However, as long as the user cannot manipulate the current permissionsTeamId
         // freely and we do not need more granular view policies, this should be fine for now.
+        // Users can choose the club with the X-Club-Id header, but the ClubPermission
+        // middleware only accepts clubs in which the user has the club admin role.
         // see: https://laraveljsonapi.io/docs/1.0/requests/authorization.html#hiding-entire-resources
         $clubId = getPermissionsTeamId();
 

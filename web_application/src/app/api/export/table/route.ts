@@ -1,4 +1,5 @@
 import { auth } from '@/utils/auth';
+import { clubHeader } from '@/utils/club-header';
 import { redirect } from 'next/navigation';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -50,6 +51,7 @@ export const POST = async (req: NextRequest) => {
             body: apiFormData,
             headers: {
                 Authorization: `Bearer ${session.accessToken}`,
+                ...clubHeader(session.club_id),
                 Accept: 'application/vnd.api+json',
                 // UI language of the export modal; the API only accepts its
                 // supported locales and otherwise uses the user's preferred one

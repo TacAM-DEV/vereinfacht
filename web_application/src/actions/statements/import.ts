@@ -1,6 +1,7 @@
 'use server';
 
 import type { FormActionState } from '@/types/form-actions';
+import { clubHeader } from '@/utils/club-header';
 import { importStatementsSchema } from './import.schema';
 import { redirect } from 'next/navigation';
 import { auth } from '@/utils/auth';
@@ -47,6 +48,7 @@ export async function importStatementsFormAction(
                 body: forwardData,
                 headers: {
                     Authorization: `Bearer ${session.accessToken}`,
+                    ...clubHeader(session.club_id),
                     Accept: 'application/vnd.api+json',
                 },
             },
