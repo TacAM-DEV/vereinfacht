@@ -3,7 +3,7 @@ import { createServerClient } from '@/lib/api/server-client';
 import { mockHasPermission } from '@/lib/permissions';
 import { auth } from '@/utils/auth';
 import { prepareQuery } from '@/utils/query-params';
-import { notFound, redirect } from 'next/navigation';
+import { notFound, redirect, unstable_rethrow } from 'next/navigation';
 import { z } from 'zod';
 
 // Types for permission actions and resources
@@ -156,6 +156,10 @@ export function createAuthenticatedAction<TInput, TOutput>(
         try {
             return await handler(validatedParams, client);
         } catch (error) {
+            // Let Next.js control flow errors (notFound(), redirect(), ...) pass,
+            // otherwise e.g. a 404 ends up as "unknown error" instead of the not found page.
+            unstable_rethrow(error);
+
             if (error instanceof ApiValidationError) {
                 throw error;
             }
@@ -199,6 +203,10 @@ export function createAuthenticatedActionWithOptionalParams<TInput, TOutput>(
         try {
             return await handler(preparedQuery, client);
         } catch (error) {
+            // Let Next.js control flow errors (notFound(), redirect(), ...) pass,
+            // otherwise e.g. a 404 ends up as "unknown error" instead of the not found page.
+            unstable_rethrow(error);
+
             console.error(`Error ${action}ing ${resource}.`, error);
 
             throw new Error((await getTranslations())('error.unknown'));
@@ -230,6 +238,10 @@ export function createSimpleAuthenticatedAction<TOutput>(
         try {
             return await handler(client);
         } catch (error) {
+            // Let Next.js control flow errors (notFound(), redirect(), ...) pass,
+            // otherwise e.g. a 404 ends up as "unknown error" instead of the not found page.
+            unstable_rethrow(error);
+
             console.error(`Error ${action}ing ${resource}.`, error);
 
             throw new Error((await getTranslations())('error.unknown'));
