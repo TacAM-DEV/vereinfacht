@@ -12,8 +12,8 @@ import {
 } from '@/app/components/DropdownMenu';
 
 const themes = [
-    { value: 'dark', Icon: Moon },
     { value: 'light', Icon: Sun },
+    { value: 'dark', Icon: Moon },
     { value: 'system', Icon: Monitor },
 ] as const;
 
@@ -27,7 +27,7 @@ export default function ThemeSwitcher() {
         () => false,
     );
 
-    const CurrentIcon = mounted && resolvedTheme === 'light' ? Sun : Moon;
+    const CurrentIcon = mounted && resolvedTheme === 'dark' ? Moon : Sun;
 
     return (
         <DropdownMenu>

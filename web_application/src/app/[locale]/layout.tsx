@@ -56,7 +56,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             <body className="bg-white font-sans text-slate-900 antialiased">
                 <ThemeProvider
                     attribute="class"
-                    defaultTheme="dark"
+                    defaultTheme="light"
                     enableSystem
                     disableTransitionOnChange
                 >

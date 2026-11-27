@@ -215,7 +215,7 @@
 }
 
 /*
-    Dark theme (default, see #27).
+    Dark theme (see #27).
     Instead of adding dark: variants to hundreds of class names, the colour
     variables are remapped: light surface colours (white, slate-50 … 400,
     neutral-100 … 300) become dark, dark text colours (slate-500 … 950,

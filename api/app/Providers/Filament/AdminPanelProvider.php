@@ -35,7 +35,7 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->tenant(Club::class)
             ->login()
-            ->defaultThemeMode(ThemeMode::Dark)
+            ->defaultThemeMode(ThemeMode::Light)
             ->brandLogo(fn() => view('filament.admin.logo'))
             ->brandName(__('admin.name') . ' ' . config('app.name'))
             ->colors([
