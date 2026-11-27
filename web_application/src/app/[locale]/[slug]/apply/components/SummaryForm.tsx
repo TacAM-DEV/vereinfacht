@@ -19,6 +19,8 @@ import ConfirmButton from './Buttons/ConfirmButton';
 import IconPerson from '/public/svg/person.svg';
 import TextAreaInput from '@/app/components/Input/TextAreaInput';
 import CostSummary from './CostSummary/CostSummary';
+import ValidationErrors from './ValidationErrors';
+import { ApplicationValidationError } from '@/types/application';
 
 interface SummaryFormProps {
     club: Club;
@@ -27,7 +29,7 @@ interface SummaryFormProps {
 export default function SummaryForm({ club }: SummaryFormProps) {
     const t = useTranslations();
     const tabs = useTabs();
-    const { application, dispatch } = useApplication();
+    const { application, dispatch, isStepSkipped } = useApplication();
     const pathname = usePathname();
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
@@ -35,6 +37,34 @@ export default function SummaryForm({ club }: SummaryFormProps) {
     const [vereinfachtTermsAccepted, setVereinfachtTermsAccepted] =
         useState(false);
     const [showError, setShowError] = useState<Error>();
+    const [validationErrors, setValidationErrors] = useState<
+        ApplicationValidationError[]
+    >([]);
+
+    // The divisions step is skipped for clubs without divisions, which moves
+    // the following steps one tab to the front.
+    const personsTab = 1;
+    const divisionsTab = isStepSkipped('divisions') ? null : 2;
+    const billingTab = isStepSkipped('divisions') ? 2 : 3;
+
+    function getTabForError(error: ApplicationValidationError) {
+        if (error.scope === 'member') {
+            return error.field === 'divisions' && divisionsTab !== null
+                ? divisionsTab
+                : personsTab;
+        }
+
+        switch (error.field) {
+            case 'membershipType':
+                return 0;
+            // shown on this summary step
+            case 'notes':
+            case 'voluntaryContribution':
+                return null;
+            default:
+                return billingTab;
+        }
+    }
 
     const membershipType = application.membership.membershipType;
     const membership = application.membership;
@@ -54,6 +84,7 @@ export default function SummaryForm({ club }: SummaryFormProps) {
         event.preventDefault();
         try {
             setIsLoading(true);
+            setValidationErrors([]);
             const response = await fetch(
                 pathname.replace('apply', 'create-membership'),
                 {
@@ -63,9 +94,11 @@ export default function SummaryForm({ club }: SummaryFormProps) {
             );
             setIsLoading(false);
 
-            if (!response.ok && response.status === 422) {
-                // @todo: show error toast instead of generic error page?
-                throw new Error(response.statusText);
+            if (response.status === 422) {
+                const { errors } = await response.json();
+                setValidationErrors(errors ?? []);
+
+                return;
             }
             if (!response.ok) {
                 throw new Error(t('error.membership_failed'));
@@ -90,7 +123,8 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                             <div>
                                 <div className="mb-auto flex h-12 items-center justify-between">
                                     <Text preset="label">
-                                        {t('application.summary.label.your_membership',
+                                        {t(
+                                            'application.summary.label.your_membership',
                                         )}
                                     </Text>
                                     <Edit onClick={() => tabs.goToTab(0)} />
@@ -105,9 +139,10 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                         </div>
                         <div className="flex-1 space-y-4 md:mt-12">
                             <DataDisplay
-                                label={t('application.summary.label.start_of_membership',
+                                label={t(
+                                    'application.summary.label.start_of_membership',
                                 )}
-                                onEdit={() => tabs.goToTab(3)}
+                                onEdit={() => tabs.goToTab(billingTab)}
                             >
                                 <Text>
                                     {new Date(
@@ -117,7 +152,7 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                             </DataDisplay>
                             <DataDisplay
                                 label={t('application.summary.label.billing')}
-                                onEdit={() => tabs.goToTab(3)}
+                                onEdit={() => tabs.goToTab(billingTab)}
                             >
                                 <Text>{membership.bankIban}</Text>
                                 <Text>{membership.bankAccountHolder}</Text>
@@ -159,7 +194,8 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                                     {members[0].zipCode} {members[0].city}
                                 </Text>
                                 <Text className="leading-tight">
-                                    {t(`contact.country_options.${members[0].country}`,
+                                    {t(
+                                        `contact.country_options.${members[0].country}`,
                                     )}
                                 </Text>
                             </DataDisplay>
@@ -189,38 +225,35 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                             required
                             defaultValue={clubTermsAccepted}
                         >
-                            {t.rich(
-                                'application.summary.checkbox.club_terms',
-                                {
-                                    constitutionLink: (chunks) => (
-                                        <a
-                                            href={club.constitutionUrl}
-                                            className="hover:text-primary-500 underline"
-                                            target="_blank"
-                                        >
-                                            {chunks}
-                                        </a>
-                                    ),
-                                    contributionLink: (chunks) => (
-                                        <a
-                                            href={club.contributionStatementUrl}
-                                            className="hover:text-primary-500 underline"
-                                            target="_blank"
-                                        >
-                                            {chunks}
-                                        </a>
-                                    ),
-                                    privacyLink: (chunks) => (
-                                        <a
-                                            href={club.privacyStatementUrl}
-                                            className="hover:text-primary-500 underline"
-                                            target="_blank"
-                                        >
-                                            {chunks}
-                                        </a>
-                                    ),
-                                },
-                            )}
+                            {t.rich('application.summary.checkbox.club_terms', {
+                                constitutionLink: (chunks) => (
+                                    <a
+                                        href={club.constitutionUrl}
+                                        className="hover:text-primary-500 underline"
+                                        target="_blank"
+                                    >
+                                        {chunks}
+                                    </a>
+                                ),
+                                contributionLink: (chunks) => (
+                                    <a
+                                        href={club.contributionStatementUrl}
+                                        className="hover:text-primary-500 underline"
+                                        target="_blank"
+                                    >
+                                        {chunks}
+                                    </a>
+                                ),
+                                privacyLink: (chunks) => (
+                                    <a
+                                        href={club.privacyStatementUrl}
+                                        className="hover:text-primary-500 underline"
+                                        target="_blank"
+                                    >
+                                        {chunks}
+                                    </a>
+                                ),
+                            })}
                         </Checkbox>
                         <Checkbox
                             id="vereinfacht-terms-accepted"
@@ -247,6 +280,14 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                         </Checkbox>
                     </div>
                 </div>
+                {validationErrors.length > 0 && (
+                    <ValidationErrors
+                        errors={validationErrors}
+                        members={members}
+                        getTabForError={getTabForError}
+                        goToTab={tabs.goToTab}
+                    />
+                )}
                 <ButtonContainer>
                     <BackButton onClick={tabs.goToPreviousTab} />
                     <ConfirmButton isLoading={isLoading} />
