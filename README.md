@@ -37,6 +37,42 @@ The Laravel API backend (`/api/`) and the Next.js web frontend (`/web_applicatio
 - shadcn/ui component library
 - Cypress (End-to-End testing)
 
+## Installation
+
+Requirements: [Docker](https://docs.docker.com/get-docker/) with Docker Compose v2.
+
+```sh
+git clone https://github.com/zGLados/vereinfacht.git
+cd vereinfacht
+./setup.sh
+```
+
+The script builds and starts the containers, installs the dependencies, sets up the env files, migrates and seeds the database and creates the API token for the web frontend and the e2e tests. Running it again resets the database and creates a new token.
+
+Without an option it asks which setup you want. You can also pass it directly:
+
+| command                   | what you get                                                                 |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| `./setup.sh --development` | everything needed for development, frontend via `npm run dev` on port 3000 |
+| `./setup.sh --production`  | additionally the production build of the frontend on http://localhost:3003 |
+
+> [!NOTE]
+> Both modes are meant for local use only. The database is seeded with fake data and default passwords, this is not a server deployment.
+
+Afterwards start the frontend dev server:
+
+```sh
+docker compose exec tooling bash -c "cd web_application && npm run dev"
+```
+
+| what            | url                   | login                                       |
+| --------------- | --------------------- | ------------------------------------------- |
+| Club management | http://localhost:3000 | `club-admin-1@example.org` / `password`     |
+| Admin panel     | http://localhost:3001 | `hello@vereinfacht.digital` / `password`    |
+| API docs        | http://localhost:3002 |                                             |
+
+The manual steps below describe what the script does, in case you want to run them yourself.
+
 ## Development
 
 ### Development domains
@@ -69,17 +105,13 @@ npm ci
 npm run build
 ```
 
-Aftwards create a token for the default super admin user:
+Afterwards create a token for the default super admin user:
 
 ```sh
-php artisan tinker
+php artisan dev:token
 ```
 
-```php
-> User::find(1)->createToken('Super Admin Token')->plainTextToken;
-```
-
-Copy the generated token and supply it to the `/web_application/.env.local` file (see [web frontend](#web-frontend) setup below) as well as the `/e2e/cypress.config.ts`. If for any reason this token should change, remember to change it in those places as well.
+Copy the printed token into `API_BEARER_TOKEN` in `/web_application/.env.local` (see [web frontend](#web-frontend) setup below) and into `/e2e/cypress.env.json` as `{"apiBearerToken": "<token>"}`. If for any reason this token should change, remember to change it in those places as well.
 
 You may now visit the login for the admin panel at [http://localhost:3001](http://localhost:3001) and use the seeded credentials for the super admin user:
 
