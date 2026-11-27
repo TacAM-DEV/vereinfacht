@@ -70,6 +70,7 @@ docker compose exec tooling bash -c "cd web_application && npm run dev"
 | Club management | http://localhost:3000 | `club-admin-1@example.org` / `password`     |
 | Admin panel     | http://localhost:3001 | `hello@vereinfacht.digital` / `password`    |
 | API docs        | http://localhost:3002 |                                             |
+| Mails (Mailpit) | http://localhost:3004 | every mail the API sends lands here         |
 
 The manual steps below describe what the script does, in case you want to run them yourself.
 
@@ -81,6 +82,7 @@ The manual steps below describe what the script does, in case you want to run th
 | -------------------------------------- | --------------------- |
 | web_application (tooling: npm run dev) | http://localhost:3000 |
 | web_application (docker build)         | http://localhost:3003 |
+| mailpit (all mails sent locally)       | http://localhost:3004 |
 | api                                    | http://localhost:3001 |
 | swagger docs                           | http://localhost:3002 |
 

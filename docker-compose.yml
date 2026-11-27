@@ -46,6 +46,16 @@ services:
       - 3001:80
     restart: always
 
+  # Catches all mails sent by the API (MAIL_HOST=mailpit in api/.env.example).
+  # Web UI to read them: http://localhost:3004
+  mailpit:
+    image: axllent/mailpit
+    networks:
+      - stack
+    ports:
+      - 3004:8025
+    restart: always
+
   api-docs:
     image: docker.swagger.io/swaggerapi/swagger-ui
     depends_on:
