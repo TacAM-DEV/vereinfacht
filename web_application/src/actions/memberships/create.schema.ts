@@ -60,12 +60,17 @@ export const membershipRelationshipsSchema = z.object({
             type: z.literal('members'),
         }),
     }),
-    paymentPeriod: z.object({
-        data: z.object({
-            id: z.string(),
-            type: z.literal('payment-periods'),
-        }),
-    }),
+    // optional like in the API ('nullable'); an empty select sends data: null
+    paymentPeriod: z
+        .object({
+            data: z
+                .object({
+                    id: z.string(),
+                    type: z.literal('payment-periods'),
+                })
+                .nullable(),
+        })
+        .optional(),
 });
 
 export const createMembershipSchema = z.object({
