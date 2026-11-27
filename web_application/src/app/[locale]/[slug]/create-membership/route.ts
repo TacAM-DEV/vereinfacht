@@ -131,6 +131,57 @@ async function applyMembership(
     return await api.applyMembership(membershipRequest);
 }
 
+/**
+ * Throws if any member could not be created. Validation errors of all members
+ * are combined into one error, any other error is thrown as it is.
+ */
+function throwFirstFailure(results: PromiseSettledResult<unknown>[]) {
+    const reasons = results.flatMap((result) =>
+        result.status === 'rejected' ? [result.reason] : [],
+    );
+
+    if (reasons.length === 0) {
+        return;
+    }
+
+    const otherError = reasons.find(
+        (reason) => !(reason instanceof ApplicationValidationFailed),
+    );
+
+    if (otherError) {
+        throw otherError;
+    }
+
+    throw new ApplicationValidationFailed(
+        reasons.flatMap((reason: ApplicationValidationFailed) => reason.errors),
+    );
+}
+
+/**
+ * Removes the members and the membership created by a failed application.
+ * Members first, since deleting the membership does not delete its members.
+ * A failing rollback is only logged, so the applicant still gets the original
+ * error.
+ */
+async function rollback(
+    api: ClubApi,
+    created: { membershipId?: string; memberIds: string[] },
+) {
+    try {
+        await Promise.all(created.memberIds.map((id) => api.deleteMember(id)));
+
+        if (created.membershipId) {
+            await api.deleteMembership(created.membershipId);
+        }
+    } catch (error) {
+        console.error(
+            'Rollback of failed membership application failed, data may be left behind.',
+            created,
+            error,
+        );
+    }
+}
+
 export async function POST(
     request: NextRequest,
     { params }: { params: Promise<{ locale: string }> },
@@ -146,18 +197,33 @@ export async function POST(
     const api = new ClubApi();
     api.setLocale(locale);
 
+    // Everything created in this request, so it can be removed again if a later
+    // step fails. Otherwise a failed application leaves a membership without
+    // members behind, and submitting again creates duplicates.
+    const created: { membershipId?: string; memberIds: string[] } = {
+        memberIds: [],
+    };
+
     try {
         const membershipId = await withErrorScope({ scope: 'membership' }, () =>
             createMembership(api, membership, clubId),
         );
+        created.membershipId = membershipId.id;
 
-        const createdMemberIds = await Promise.all(
+        // allSettled: create all members, so the errors of every person are
+        // returned at once and every created member is known for the rollback.
+        const memberResults = await Promise.allSettled(
             members.map((member, memberIndex) =>
                 withErrorScope({ scope: 'member', memberIndex }, () =>
                     createMember(api, member, membershipId, clubId),
                 ),
             ),
         );
+        const createdMemberIds = memberResults.flatMap((result) =>
+            result.status === 'fulfilled' ? [result.value] : [],
+        );
+        created.memberIds = createdMemberIds.map((member) => member.id);
+        throwFirstFailure(memberResults);
 
         await withErrorScope({ scope: 'membership' }, () =>
             setOwner(api, membershipId, createdMemberIds[0]),
@@ -169,6 +235,8 @@ export async function POST(
 
         return NextResponse.json('');
     } catch (error) {
+        await rollback(api, created);
+
         if (error instanceof ApplicationValidationFailed) {
             return NextResponse.json({ errors: error.errors }, { status: 422 });
         }

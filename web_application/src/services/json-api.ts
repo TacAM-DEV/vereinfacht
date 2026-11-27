@@ -90,6 +90,11 @@ export class JsonApi {
             return await this.handleError(response);
         }
 
+        // e.g. DELETE answers with 204 and an empty body
+        if (response.status === 204) {
+            return null;
+        }
+
         return await response.json();
         // const responseData = await response.json();
         // return this.deserialize<T>(responseData);
