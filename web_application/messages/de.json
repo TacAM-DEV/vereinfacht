@@ -257,7 +257,10 @@
         "too_many_requests": "Zu viele Anfragen in kurzer Zeit. Bitte warte einen Moment und versuche es dann erneut.",
         "validation": {
             "general": "Validierung fehlgeschlagen. Bitte überprüfe deine Eingaben.",
-            "iban": "Bitte gib eine gültige IBAN ein."
+            "iban": "Bitte gib eine gültige IBAN ein.",
+            "max_length": "Bitte höchstens {max} Zeichen eingeben.",
+            "min_length": "Bitte mindestens {min} Zeichen eingeben.",
+            "required": "Dieses Feld ist ein Pflichtfeld."
         }
     },
     "finance": {

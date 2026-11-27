@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { createServerClient } from '@/lib/api/server-client';
+import { getZodErrorMap } from '@/lib/zod-error-map';
 import { mockHasPermission } from '@/lib/permissions';
 import { auth } from '@/utils/auth';
 import { prepareQuery } from '@/utils/query-params';
@@ -160,7 +161,9 @@ export function createAuthenticatedAction<TInput, TOutput>(
 ) {
     return async (params: TInput): Promise<TOutput> => {
         // Validate input
-        const validatedParams = schema.parse(params);
+        const validatedParams = schema.parse(params, {
+            error: await getZodErrorMap(),
+        });
 
         // Get authenticated client and session
         const { client, session } = await createAuthenticatedClient();
@@ -212,7 +215,9 @@ export function createAuthenticatedActionWithOptionalParams<TInput, TOutput>(
 ) {
     return async (params: TInput = {} as TInput): Promise<TOutput> => {
         // Validate input
-        const validatedParams = schema.parse(params);
+        const validatedParams = schema.parse(params, {
+            error: await getZodErrorMap(),
+        });
 
         // Get authenticated client and session
         const { client, session } = await createAuthenticatedClient();
