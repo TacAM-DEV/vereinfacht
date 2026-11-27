@@ -69,6 +69,13 @@ services:
     depends_on:
       - api
       - database
+    # The standalone build does not contain the .env files, so pass them at runtime.
+    env_file:
+      - path: ./web_application/.env.local
+        required: false
+    environment:
+      - WEB_APPLICATION_URL=http://localhost:3003
+      - NEXTAUTH_URL=http://localhost:3003
     networks:
       - stack
     ports:
