@@ -64,18 +64,29 @@ export function TableAction({
         );
     }
 
+    // a link cannot be disabled – render a real disabled button instead, so it
+    // also looks disabled and cannot be opened (e.g. bank account statements)
+    if (disabled) {
+        return (
+            <Button
+                variant="tertiary"
+                size="iconSm"
+                disabled
+                data-cy={`${type}-${id}-button`}
+                title={t(`general.${type}`)}
+                aria-disabled
+            >
+                {type === 'edit' && <IconPen />}
+            </Button>
+        );
+    }
+
     return (
-        <Button variant="tertiary" size="iconSm" asChild disabled={disabled}>
+        <Button variant="tertiary" size="iconSm" asChild>
             <Link
                 data-cy={`${type}-${id}-button`}
                 href={href ?? ''}
                 title={t(`general.${type}`)}
-                aria-disabled={disabled}
-                onClick={(e) => {
-                    if (disabled) {
-                        e.preventDefault();
-                    }
-                }}
             >
                 {type === 'edit' && <IconPen />}
             </Link>
