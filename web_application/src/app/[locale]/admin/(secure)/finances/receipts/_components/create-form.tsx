@@ -79,6 +79,8 @@ function TaxAccountOption({ item }: { item: TTaxAccountDeserialized }) {
 export default function CreateForm({ data, action }: Props) {
     const t = useTranslations();
     const [loading, setLoading] = useState(false);
+    // fixed on the first render, default booking date of a new receipt
+    const [today] = useState(() => new Date());
 
     const receiptTypeOptions: Option[] = [
         { label: t('receipt.receipt_type.income'), value: 'income' },
@@ -210,7 +212,9 @@ export default function CreateForm({ data, action }: Props) {
                         name="bookingDate"
                         label={t('receipt.booking_date.label')}
                         defaultValue={format(
-                            new Date(data?.bookingDate ?? Date.now()),
+                            data?.bookingDate
+                                ? new Date(data.bookingDate)
+                                : today,
                             'yyyy-MM-dd',
                         )}
                         type="date"

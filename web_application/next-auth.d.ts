@@ -1,8 +1,8 @@
 import { JsonApiUser } from '@/types/jsonapi-models';
-import { JWT, Session, User } from 'next-auth/next';
 
 declare module 'next-auth' {
     // describes nextjs session object returned to client
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- an interface (not a type alias) is needed to merge with the declaration of next-auth
     interface JWT extends Session {}
 
     // describes api login response
