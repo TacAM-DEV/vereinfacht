@@ -6,7 +6,7 @@ import { Query } from '@/services/api-endpoints';
 import { auth } from '@/utils/auth';
 import { singularize } from '@/utils/strings';
 import { deserialize } from 'jsonapi-fractal';
-import { redirect } from 'next/navigation';
+import { redirect, unstable_rethrow } from 'next/navigation';
 
 export async function getOne<T>(
     resourceName: ResourceName,
@@ -49,17 +49,26 @@ export async function getAny<T>(
         throw new Error(`No API method named ${methodIndex} found.`);
     }
 
-    const response = await method(query, id);
+    try {
+        const response = await method(query, id);
 
-    return [deserialize<T>(response) as T, response.meta];
+        return [deserialize<T>(response) as T, response.meta];
+    } catch (error) {
+        // 401/403/404 are handled by AdminApi via redirect() / notFound(),
+        // those control flow errors have to reach Next.js untouched.
+        unstable_rethrow(error);
 
-    // @TODO: handle errors (toast or error box)
-    // try {
-    //     const response = await method(query, id);
+        console.error(
+            `Error fetching ${endpointName}${id ? ` ${id}` : ''}.`,
+            error,
+        );
 
-    //     return deserialize<T>(response) as T;
-    // } catch (error: any) {
-    //     // @TODO: render error box
-    //     return new Error(error);
-    // }
+        // Rendered by the nearest error.tsx (error box in the club management).
+        // Next.js hides this message in production builds and only passes a digest.
+        throw new Error(
+            `Failed to load ${endpointName}: ${
+                error instanceof Error ? error.message : String(error)
+            }`,
+        );
+    }
 }

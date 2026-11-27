@@ -247,6 +247,7 @@
             }
         },
         "try_again": "Nochmal versuchen",
+        "reference": "Fehler-ID: {digest}",
         "unknown": "Unbekannter Fehler",
         "validation": {
             "general": "Validierung fehlgeschlagen. Bitte überprüfe deine Eingaben.",
