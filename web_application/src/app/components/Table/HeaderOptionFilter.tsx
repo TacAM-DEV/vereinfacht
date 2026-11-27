@@ -1,11 +1,10 @@
 import { useTranslations } from 'next-intl';
 import {
     DropdownMenu,
+    DropdownMenuCheckboxItem,
     DropdownMenuContent,
-    DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/app/components/DropdownMenu';
-import Checkbox from '@/app/components/Input/Checkbox';
 import { Button } from '@/app/components/ui/button';
 import { ListFilter } from 'lucide-react';
 import { SingleParserBuilder, useQueryState } from 'nuqs';
@@ -76,25 +75,24 @@ export function HeaderOptionFilter({
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="flex flex-col gap-y-4 p-4">
+                    {/* A checkbox input inside <DropdownMenuItem asChild> got the
+                        menu item handlers, which undid every toggle (#32). The
+                        URL is the only source of truth for the checked state. */}
                     {options.map((option) => (
-                        <DropdownMenuItem
+                        <DropdownMenuCheckboxItem
                             key={option}
-                            asChild
-                            onSelect={(e) => e.preventDefault()}
+                            data-cy={`option-${option}`}
+                            checked={
+                                filterQueryParam?.includes(option) ?? false
+                            }
+                            onCheckedChange={(checked) =>
+                                handleToggleOption(option, checked)
+                            }
                         >
-                            <Checkbox
-                                type="checkbox"
-                                id={`option-${option}`}
-                                value={option}
-                                label={t(`${translationKey}.${option}`)}
-                                defaultValue={
-                                    filterQueryParam?.includes(option) ?? false
-                                }
-                                handleChange={(e) =>
-                                    handleToggleOption(option, e.target.checked)
-                                }
-                            />
-                        </DropdownMenuItem>
+                            <span data-cy={`option-${option}-label`}>
+                                {t(`${translationKey}.${option}`)}
+                            </span>
+                        </DropdownMenuCheckboxItem>
                     ))}
                 </DropdownMenuContent>
             </DropdownMenu>
