@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useToast } from '@/hooks/toast/use-toast';
+import { keepToastAcrossPageLoad } from '@/hooks/toast/pending-toast';
 import type { FormActionState } from '@/types/form-actions';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -33,13 +34,8 @@ export default function FormStateHandler({
 
     useEffect(() => {
         if (state.success) {
-            if (routingOnSuccess === 'reload') {
-                window.location.reload();
-                return;
-            }
-
-            toast({
-                variant: 'success',
+            const successToast = {
+                variant: 'success' as const,
                 description: t(
                     `${
                         customNotificationTranslationKey ??
@@ -49,12 +45,23 @@ export default function FormStateHandler({
                     // @ts-ignore: state object structure unknown, but spreading it for translation parameters is intended
                     translationKey ? translationParams : { ...state },
                 ),
-            });
+            };
+
+            if (routingOnSuccess === 'reload') {
+                keepToastAcrossPageLoad(successToast);
+                window.location.reload();
+                return;
+            }
+
+            toast(successToast);
 
             if (onSuccess) {
                 onSuccess();
                 return;
             } else {
+                // going back can load a new document (e.g. when the form was
+                // opened directly) – keep the toast for the next page then
+                keepToastAcrossPageLoad(successToast);
                 router.back();
             }
         }

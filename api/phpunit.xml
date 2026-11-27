@@ -10,6 +10,10 @@
   </testsuites>
   <php>
     <env name="APP_ENV" value="testing"/>
+    <!-- The api container caches the config on start (bootstrap/cache/config.php). Without
+         a separate path the tests would use that cached config and therefore the development
+         database instead of .env.testing, and DatabaseMigrations would wipe it. -->
+    <env name="APP_CONFIG_CACHE" value="bootstrap/cache/config.phpunit.php" force="true"/>
     <env name="APP_MAINTENANCE_DRIVER" value="file"/>
     <env name="BCRYPT_ROUNDS" value="4"/>
     <env name="CACHE_DRIVER" value="array"/>
