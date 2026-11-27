@@ -291,7 +291,7 @@ export function DataTable<TData extends Model, TValue>({
                                 colSpan={columns.length + (hasActions ? 1 : 0)}
                                 className="flex h-24 justify-center text-center md:table-cell"
                             >
-                                No results.
+                                {t('general.nothing_found')}
                             </TableCell>
                         </TableRow>
                     )}
