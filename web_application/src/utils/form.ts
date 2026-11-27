@@ -97,7 +97,7 @@ function getInputProps(
         label: meta.label
             ? t(meta.label)
             : getLabel(key.toString(), resourceName, t),
-        help: t(meta.description ?? ''),
+        help: meta.description ? t(meta.description) : '',
     };
 
     if (innerField instanceof z.ZodEnum) {

@@ -49,7 +49,7 @@ export default function ReceiptsTable({
         {
             accessorKey: 'receiptType',
             meta: {
-                mobileLabel: t('receipt.receipt_type'),
+                mobileLabel: t('receipt.receipt_type.label'),
             } as any,
             header: ({ column }) =>
                 extended ? (
