@@ -67,7 +67,7 @@ export function HeaderOptionFilter({
                     >
                         {filterQueryParam?.length ? (
                             <Badge
-                                className="absolute top-0 right-0 flex h-5 w-5 flex-col items-center justify-center rounded-full px-1 text-[10px] text-white tabular-nums"
+                                className="text-white-solid absolute top-0 right-0 flex h-5 w-5 flex-col items-center justify-center rounded-full px-1 text-[10px] tabular-nums"
                                 variant="primary"
                             >
                                 {filterQueryParam.length}

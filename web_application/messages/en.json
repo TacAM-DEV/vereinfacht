@@ -438,7 +438,13 @@
         "title": "Title",
         "updated_at": "Updated at",
         "view": "view",
-        "yes": "yes"
+        "yes": "yes",
+        "theme": {
+            "label": "Theme",
+            "dark": "Dark",
+            "light": "Light",
+            "system": "System"
+        }
     },
     "media": {
         "title": {
