@@ -81,12 +81,12 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: '1'
 
-  # Report only for now: the codebase does not pass these checks yet. Remove
-  # continue-on-error once the existing findings are cleaned up.
+  # Report only for now: the codebase does not pass these checks yet, so a
+  # finding creates a warning in the run summary instead of failing the job.
+  # Make them blocking (drop the "|| echo ::warning" parts) once cleaned up.
   code-style:
     name: Code style (report only)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
@@ -109,15 +109,12 @@ jobs:
 
       - name: Pint (PHP)
         working-directory: api
-        run: vendor/bin/pint --test
-        continue-on-error: true
+        run: vendor/bin/pint --test || echo "::warning title=Pint::PHP code style issues found, run vendor/bin/pint in api/"
 
       - name: ESLint
         working-directory: web_application
-        run: npx eslint . --quiet
-        continue-on-error: true
+        run: npx eslint . --quiet || echo "::warning title=ESLint::ESLint errors found in web_application/"
 
       - name: Prettier
         working-directory: web_application
-        run: npx prettier --check .
-        continue-on-error: true
+        run: npx prettier --check . || echo "::warning title=Prettier::Unformatted files found, run npx prettier --write . in web_application/"
