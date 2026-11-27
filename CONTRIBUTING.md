@@ -51,13 +51,12 @@ One branch per issue. Keep the change focused on that issue; unrelated findings 
 
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/) in English, ending with `refs #<issue>`, e.g. `fix: allow cent amounts when creating a statement, refs #19`. Explain the *why* in the body.
 - **Docs** (README, `docs/`) are updated in the same commit as the code they describe.
-- **Backend tests (PHPUnit):** add or adjust a test for the change. Run the suite **with the config cache bypassed** – the `api` container caches its config into the shared bind mount, and `php artisan test` would otherwise run against the development database and wipe it:
+- **Backend tests (PHPUnit):** add or adjust a test for the change and run the suite. The tests use an in-memory SQLite database (`.env.testing`); `phpunit.xml` sets a separate config cache path, so the cached development config of the `api` container is not used and the development database stays untouched:
 
   ```sh
-  docker compose exec tooling bash -c 'cd api && export APP_CONFIG_CACHE=/tmp/nocache-config.php APP_ROUTES_CACHE=/tmp/nocache-routes.php APP_EVENTS_CACHE=/tmp/nocache-events.php; php artisan test'
+  docker compose exec tooling bash -c 'cd api && php artisan test'
   ```
 
-  To double-check, the same exports plus `APP_ENV=testing php artisan tinker --execute='echo config("database.default");'` must print `sqlite`.
 - **Frontend:** `npx tsc --noEmit`, `npx eslint <changed files>` and `npx prettier --check <changed files>` in `web_application`.
 - **Verify the behaviour**, not just the build: reproduce the problem first, then check the fix in the running application (see [Installation](README.md#installation) – `./setup.sh` sets up everything). Remove test data you created.
 - A fix is only done when it is verified. Say what was verified and what was not.
