@@ -239,6 +239,6 @@ Distributed under the MIT license. See [`LICENSE`](LICENSE) for more information
 
 ## Contributing
 
-Contributions are welcome and will be credited. A more detailed guide on how to contribute will follow.
+Contributions are welcome and will be credited. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how issues are claimed, worked on and verified – it is written for LLM agents and humans alike.
 
 [vereinfacht](https://github.com/vereinfacht) is actively being developed by [visuellverstehen](https://github.com/visuellverstehen) – in part on behalf of the municipality of [Süderbrarup](https://www.amt-suederbrarup.de/).
