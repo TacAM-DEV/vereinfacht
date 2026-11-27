@@ -4,7 +4,8 @@ import { clubHeader } from '@/utils/club-header';
 
 export const createServerClient = (
     bearerToken: string,
-    locale: string = 'de', // @todo: use current user's locale
+    // UI language, the API returns its messages in this language
+    locale: string,
     clubId?: string | number,
 ) => {
     return createClient<paths>({
