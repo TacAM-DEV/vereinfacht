@@ -37,10 +37,13 @@ export const memberRelationshipsSchema = z.object({
         .optional(),
     membership: z
         .object({
-            data: z.object({
-                id: z.string(),
-                type: z.literal('memberships'),
-            }),
+            // null when no membership is selected (or it is removed on update)
+            data: z
+                .object({
+                    id: z.string(),
+                    type: z.literal('memberships'),
+                })
+                .nullable(),
         })
         .optional(),
     divisions: z
