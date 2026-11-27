@@ -16,7 +16,8 @@ describe("Statements table pagination", () => {
 
         cy.get('[data-cy="table-pagination-previous-button"]').should(
             "have.attr",
-            "disabled"
+            "aria-disabled",
+            "true"
         );
 
         cy.get('[data-cy^="table-pagination-button-"]')
@@ -55,7 +56,7 @@ describe("Statements table pagination", () => {
 
                         cy.get(
                             '[data-cy="table-pagination-next-button"]'
-                        ).should("have.attr", "disabled");
+                        ).should("have.attr", "aria-disabled", "true");
 
                         for (let page = lastPage - 1; page >= 1; page--) {
                             cy.get(
@@ -80,7 +81,7 @@ describe("Statements table pagination", () => {
 
                         cy.get(
                             '[data-cy="table-pagination-previous-button"]'
-                        ).should("have.attr", "disabled");
+                        ).should("have.attr", "aria-disabled", "true");
                     });
             });
     });
