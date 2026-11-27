@@ -82,9 +82,10 @@ class MembershipType extends Model implements Sortable
     {
         $sanitizer = new Sanitizer;
 
+        // a translation may be empty (null) – e.g. a description in only one language
         return Attribute::make(
-            get: fn (?string $value) => $sanitizer->get($value),
-            set: fn (?string $value) => $sanitizer->get($value),
+            get: fn (?string $value) => $value === null ? null : $sanitizer->get($value),
+            set: fn (?string $value) => $value === null ? null : $sanitizer->get($value),
         );
     }
 }

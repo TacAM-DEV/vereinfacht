@@ -448,6 +448,9 @@
             "dark": "Dunkel",
             "light": "Hell",
             "system": "System"
+        },
+        "translation": {
+            "at_least_one": "Mindestens eine Sprache muss ausgefüllt sein."
         }
     },
     "media": {

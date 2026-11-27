@@ -1,5 +1,8 @@
 'use client';
 
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import HelpText from '@/app/components/HelpText';
 import InputLabel from '@/app/components/Input/InputLabel';
 import TextInput from '@/app/components/Input/TextInput';
 import { FieldProps } from '@/utils/form';
@@ -21,6 +24,23 @@ export default function TranslationField({
     required,
     ...props
 }: Props) {
+    const t = useTranslations();
+    const [values, setValues] = useState<Record<string, string>>(() =>
+        Object.fromEntries(
+            routing.locales.map((locale) => [
+                locale,
+                defaultValue?.find((item) => item.locale === locale)?.value ??
+                    '',
+            ]),
+        ),
+    );
+
+    // a required translation needs at least one language (like the API's
+    // TranslationTitleRule): all inputs are required until one is filled
+    const noLanguageFilled = Object.values(values).every(
+        (value) => value.trim() === '',
+    );
+
     return (
         <fieldset
             name={id}
@@ -37,15 +57,21 @@ export default function TranslationField({
                     key={`${id}[${locale}]`}
                     {...props}
                     id={`${id}-${locale}`}
-                    defaultValue={
-                        defaultValue?.find((item) => item.locale === locale)
-                            ?.value
+                    defaultValue={values[locale]}
+                    onChange={(event) =>
+                        setValues((current) => ({
+                            ...current,
+                            [locale]: event.target.value,
+                        }))
                     }
-                    // @TODO: Implement the required logic
-                    required={false}
+                    required={Boolean(required) && noLanguageFilled}
+                    minLength={2}
                     label={`${locale}`}
                 />
             ))}
+            {required && (
+                <HelpText text={t('general.translation.at_least_one')} />
+            )}
         </fieldset>
     );
 }
