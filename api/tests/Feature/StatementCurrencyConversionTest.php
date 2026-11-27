@@ -6,13 +6,19 @@ use App\Models\Club;
 use App\Models\FinanceAccount;
 use App\Models\Statement;
 use App\Models\Transaction;
+use App\Services\Statement\Parsers\CAMTParser;
 use App\Services\Statement\Parsers\MT940Parser;
 use Exception;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-class MT940CurrencyConversionTest extends TestCase
+/**
+ * Both fixtures contain the same transactions: -100 booked on Friday,
+ * 2026-11-20, and +50 booked on Sunday, 2026-11-22.
+ */
+class StatementCurrencyConversionTest extends TestCase
 {
     private const ECB_URL = 'data-api.ecb.europa.eu/service/data/EXR/*';
 
@@ -26,10 +32,18 @@ class MT940CurrencyConversionTest extends TestCase
         $this->financeAccount = FinanceAccount::factory()->create(['club_id' => $club->id]);
     }
 
-    private function import(string $fixture): array
+    public static function formats(): array
     {
-        return (new MT940Parser($this->financeAccount))
-            ->parse(base_path("tests/Fixtures/statements/{$fixture}"));
+        return [
+            'MT940' => [MT940Parser::class, 'mt940-%s.sta'],
+            'CAMT' => [CAMTParser::class, 'camt053-%s.xml'],
+        ];
+    }
+
+    private function import(string $parser, string $fixture, string $currency): array
+    {
+        return (new $parser($this->financeAccount))
+            ->parse(base_path('tests/Fixtures/statements/'.sprintf($fixture, $currency)));
     }
 
     private function ecbCsv(array $ratesByDate): string
@@ -43,7 +57,8 @@ class MT940CurrencyConversionTest extends TestCase
         return $csv;
     }
 
-    public function test_usd_transactions_are_converted_to_eur_with_the_ecb_rate_of_the_booking_day(): void
+    #[DataProvider('formats')]
+    public function test_usd_transactions_are_converted_to_eur_with_the_ecb_rate_of_the_booking_day(string $parser, string $fixture): void
     {
         Http::fake(function (Request $request) {
             // the rate of the last working day before (Friday) is used on a Sunday
@@ -56,7 +71,7 @@ class MT940CurrencyConversionTest extends TestCase
 
         $this->assertSame(
             ['total_statements_created' => 2, 'total_statements_skipped' => 0],
-            $this->import('mt940-usd.sta'),
+            $this->import($parser, $fixture, 'usd'),
         );
 
         $transactions = Transaction::query()->orderBy('booked_at')->get();
@@ -79,11 +94,12 @@ class MT940CurrencyConversionTest extends TestCase
             && $request['startPeriod'] === '2026-11-12');
     }
 
-    public function test_eur_transactions_are_stored_without_conversion(): void
+    #[DataProvider('formats')]
+    public function test_eur_transactions_are_stored_without_conversion(string $parser, string $fixture): void
     {
         Http::preventStrayRequests();
 
-        $this->import('mt940-eur.sta');
+        $this->import($parser, $fixture, 'eur');
 
         $transactions = Transaction::query()->orderBy('booked_at')->get();
         $this->assertCount(2, $transactions);
@@ -94,7 +110,8 @@ class MT940CurrencyConversionTest extends TestCase
         $this->assertNull($transactions[0]->exchange_rate);
     }
 
-    public function test_import_fails_without_an_exchange_rate_and_creates_no_incomplete_statement(): void
+    #[DataProvider('formats')]
+    public function test_import_fails_without_an_exchange_rate_and_creates_no_incomplete_statement(string $parser, string $fixture): void
     {
         $rateAvailable = false;
         Http::fake([self::ECB_URL => function () use (&$rateAvailable) {
@@ -104,7 +121,7 @@ class MT940CurrencyConversionTest extends TestCase
         }]);
 
         try {
-            $this->import('mt940-usd.sta');
+            $this->import($parser, $fixture, 'usd');
             $this->fail('The import should fail without an exchange rate.');
         } catch (Exception $exception) {
             $this->assertStringContainsString('No ECB exchange rate for USD', $exception->getMessage());
@@ -116,6 +133,6 @@ class MT940CurrencyConversionTest extends TestCase
         // a later import (e.g. once the rate is available) is not skipped
         $rateAvailable = true;
 
-        $this->assertSame(2, $this->import('mt940-usd.sta')['total_statements_created']);
+        $this->assertSame(2, $this->import($parser, $fixture, 'usd')['total_statements_created']);
     }
 }

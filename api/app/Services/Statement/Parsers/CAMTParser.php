@@ -12,6 +12,7 @@ use App\Models\Statement;
 use Genkgo\Camt\DTO\Entry;
 use App\Models\Transaction;
 use Genkgo\Camt\DTO\IbanAccount;
+use Illuminate\Support\Facades\DB;
 use App\Classes\StatementIdentifierGenerator;
 
 class CAMTParser extends BaseStatementParser
@@ -35,7 +36,9 @@ class CAMTParser extends BaseStatementParser
         foreach ($statements as $statement) {
             foreach ($statement->getEntries() as $entry) {
                 try {
-                    $this->createStatementWithTransactions($entry);
+                    // all or nothing: a statement without its transactions would be
+                    // skipped as a duplicate when the file is imported again
+                    DB::transaction(fn () => $this->createStatementWithTransactions($entry));
                 } catch (Throwable $th) {
                     throw new Exception('Failed to create statement – possibly invalid data format:' . $th->getMessage());
                 }
@@ -125,8 +128,11 @@ class CAMTParser extends BaseStatementParser
             'bank_iban' => $this->getIban($relatedParty),
             'bank_account_holder' => $this->getAccountHolder($relatedParty),
             'statement_id' => $statement->id,
-            'currency' => $currency,
-            'amount' => $this->convertAmount($transactionDetail->getAmount()->getAmount()),
+            ...$this->convertToEur(
+                $this->convertAmount($transactionDetail->getAmount()->getAmount()),
+                $currency,
+                $statement->date,
+            ),
             'valued_at' => $transactionDetail->getRelatedDates() ? null : $statement->date,
             'booked_at' => $statement->date,
         ]);
