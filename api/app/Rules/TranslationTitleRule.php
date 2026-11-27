@@ -8,6 +8,15 @@ use Illuminate\Contracts\Validation\ValidationRule;
 class TranslationTitleRule implements ValidationRule
 {
     /**
+     * @param  array  $existingTranslations  translations already stored – on
+     *                                        update the sent translations are
+     *                                        merged into them
+     */
+    public function __construct(private array $existingTranslations = [])
+    {
+    }
+
+    /**
      * Get supported locales from config.
      */
     private static function getSupportedLocales(): array
@@ -42,8 +51,10 @@ class TranslationTitleRule implements ValidationRule
             return;
         }
 
+        $translations = array_merge($this->existingTranslations, $value);
+
         foreach (self::getSupportedLocales() as $locale) {
-            if (!empty($value[$locale])) {
+            if (!empty($translations[$locale])) {
                 return;
             }
         }

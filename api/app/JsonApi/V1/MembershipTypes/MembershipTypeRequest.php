@@ -2,6 +2,7 @@
 
 namespace App\JsonApi\V1\MembershipTypes;
 
+use App\Rules\TranslationTitleRule;
 use Illuminate\Validation\Rule;
 use LaravelJsonApi\Laravel\Http\Requests\ResourceRequest;
 use LaravelJsonApi\Validation\Rule as JsonApiRule;
@@ -22,8 +23,18 @@ class MembershipTypeRequest extends ResourceRequest
             && $validationData['maximumNumberOfDivisions'] !== '';
 
         return [
-            'titleTranslations' => ['required', 'array'],
-            'descriptionTranslations' => ['required', 'array'],
+            // at least one language has to be filled (like for divisions); on
+            // update the sent translations are merged into the stored ones
+            'titleTranslations' => [
+                'required',
+                'array',
+                new TranslationTitleRule($this->model()?->getTranslations('title') ?? []),
+            ],
+            'descriptionTranslations' => [
+                'required',
+                'array',
+                new TranslationTitleRule($this->model()?->getTranslations('description') ?? []),
+            ],
             'monthlyFee' => ['required', 'numeric', 'min:0'],
             'admissionFee' => ['nullable', 'numeric', 'min:0'],
             'minimumNumberOfMonths' => ['required', 'integer', 'min:0', 'max:24'],

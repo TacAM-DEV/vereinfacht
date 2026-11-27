@@ -448,6 +448,9 @@
             "dark": "Dark",
             "light": "Light",
             "system": "System"
+        },
+        "translation": {
+            "at_least_one": "At least one language must be filled in."
         }
     },
     "media": {
