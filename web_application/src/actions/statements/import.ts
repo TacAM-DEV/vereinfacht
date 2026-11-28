@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import { auth } from '@/utils/auth';
 import { ZodError } from 'zod';
 import { handleZodError } from '../base/create';
+import { getZodErrorMap } from '@/lib/zod-error-map';
 
 export async function importStatementsFormAction(
     financeAccountId: string,
@@ -20,17 +21,14 @@ export async function importStatementsFormAction(
     }
 
     try {
-        importStatementsSchema.safeParse(
-            Object.fromEntries(formData.entries()),
+        // throws a ZodError (shown at the file field, see catch) for a
+        // missing, too large or unsupported file
+        importStatementsSchema.parse(
+            { ...Object.fromEntries(formData.entries()), financeAccountId },
+            { error: await getZodErrorMap() },
         );
 
-        const file = formData.get('file') as File | null;
-
-        if (!file) {
-            return {
-                success: false,
-            };
-        }
+        const file = formData.get('file') as File;
 
         const arrayBuffer = await file.arrayBuffer();
         const blob = new Blob([arrayBuffer], { type: file.type });

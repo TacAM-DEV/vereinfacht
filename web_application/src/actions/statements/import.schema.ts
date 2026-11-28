@@ -9,6 +9,17 @@ export const importStatementsSchema = z.object({
         .or(z.instanceof(File))
         .transform((file) => file as File)
         .superRefine((file, ctx) => {
+            // no file chosen: the browser sends an empty file without name
+            if (!file || !file.size) {
+                ctx.addIssue({
+                    code: 'custom',
+                    message: 'error.validation.required',
+                    path: ['file'],
+                });
+
+                return;
+            }
+
             if (file.size >= 5 * 1024 * 1024) {
                 ctx.addIssue({
                     code: 'custom',
