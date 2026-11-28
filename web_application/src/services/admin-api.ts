@@ -1,5 +1,8 @@
 import { User } from 'next-auth';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
+import { redirect } from '@/i18n/navigation';
+import { ApiForbiddenError, translatedError } from '@/lib/api/errors';
 import { ApiEndpoints } from './api-endpoints';
 
 export interface ManagedClub {
@@ -23,8 +26,17 @@ export class AdminApi extends ApiEndpoints {
     }
 
     protected async handleError(response: Response) {
-        if (response.status === 401 || response.status === 403) {
-            return redirect('/login');
+        // not logged in (anymore): to the login page in the current language
+        if (response.status === 401) {
+            return redirect({
+                href: '/admin/auth/login',
+                locale: await getLocale(),
+            });
+        }
+
+        // logged in, but not allowed: error page with a translated message
+        if (response.status === 403) {
+            throw await translatedError(new ApiForbiddenError());
         }
 
         if (response.status === 404) {
