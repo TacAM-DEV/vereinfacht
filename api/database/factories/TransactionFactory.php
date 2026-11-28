@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Transaction;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,15 +19,6 @@ class TransactionFactory extends Factory
     {
         $valuedAt = $this->faker->dateTimeBetween('-1 year', 'now');
         $bookedAt = $valuedAt->modify('+' . $this->faker->numberBetween(0, 2) . ' days');
-        $currencies = [
-            'EUR' => 1.0,
-            'DKK' => 7.45,
-        ];
-        $currency = 'EUR';
-
-        if ($this->faker->boolean(20)) {
-            $currency = 'DKK';
-        }
 
         return [
             'title' => $this->faker->sentence(),
@@ -34,10 +26,31 @@ class TransactionFactory extends Factory
             'gvc' => 105,
             'bank_iban' => $this->faker->iban(),
             'bank_account_holder' => $this->faker->name(),
-            'currency' => $currency,
-            'amount' => $this->faker->randomFloat(2, -1000, 1000) * $currencies[$currency],
+            // amounts are always stored in EUR, see inForeignCurrency()
+            'currency' => 'EUR',
+            'amount' => $this->faker->randomFloat(2, -1000, 1000),
             'valued_at' => $valuedAt,
             'booked_at' => $bookedAt,
         ];
+    }
+
+    /**
+     * Like an imported transaction in another currency (#9): `amount` stays
+     * the EUR amount, the original amount and the exchange rate are added.
+     * Applied after the overrides of create(), so it fits a given amount.
+     *
+     * @param  int  $percentage  share of the transactions that get a foreign currency
+     */
+    public function inForeignCurrency(int $percentage = 100, string $currency = 'DKK', float $rate = 7.45): static
+    {
+        return $this->afterMaking(function (Transaction $transaction) use ($percentage, $currency, $rate) {
+            if (! $this->faker->boolean($percentage)) {
+                return;
+            }
+
+            $transaction->original_currency = $currency;
+            $transaction->original_amount = round($transaction->amount * $rate, 2);
+            $transaction->exchange_rate = $rate;
+        });
     }
 }
