@@ -1,30 +1,53 @@
-Dockerfile
-.dockerignore
-node_modules
-npm-debug.log
-README.md
-.next
-ansible
-docker-compose.yml
-docker-compose.live.yml
-public/storage
-server.php
-storage/app/public/*
-storage/framework/cache/*
-storage/framework/sessions/*
-storage/framework/testing/*
-storage/framework/views/*
-tests
-.editorconfig
-.env.example
-.env.testing
-.eslintr.json
+# The build context is the repository root for all images (see docker/*/*.Dockerfile).
+# Patterns start with **/ so they also match inside api/, web_application/ and e2e/.
+
+# git and editor files
 .git
-.gitignore
-.php-cs-fixer.php
-.stylelintrc.json
-phpunit.xml
-vite.config.js
-package-lock.json
-package.json
-docker-compose.override.yml
+**/.github
+**/.idea
+**/.vscode
+**/.DS_Store
+
+# dependencies and build output, built inside the images
+**/node_modules
+**/vendor
+**/.next
+**/tsconfig.tsbuildinfo
+api/public/build
+api/public/hot
+api/public/storage
+api/public/js
+api/public/css
+api/public/fonts
+api/public/vendor/livewire
+
+# local configuration and secrets: production passes them at runtime.
+# No "!" exceptions in this file: Docker then has to walk every excluded folder
+# (node_modules, root-owned test files) and the build fails or gets slow.
+.env
+.env.*
+**/.env
+**/.env.*
+**/auth.json
+**/cypress.env.json
+
+# runtime data of the local instance
+api/storage/logs/*
+api/storage/framework/cache/*
+api/storage/framework/sessions/*
+api/storage/framework/testing
+api/storage/framework/views/*
+api/storage/app/public/*
+api/storage/app/private/*
+api/storage/app/tmp/*
+api/storage/media-library
+api/bootstrap/cache/*.php
+**/.phpunit.cache
+**/.phpunit.result.cache
+
+# tests and tooling, not needed in the images
+api/tests
+e2e/cypress/videos
+e2e/cypress/screenshots
+**/npm-debug.log
+**/yarn-error.log

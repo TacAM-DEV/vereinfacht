@@ -1,0 +1,142 @@
+# Production setup for a server – see docs/hosting.md.
+#
+# All settings come from the .env file next to this file (template:
+# .env.production.example). Only the reverse proxy (Caddy) is reachable from
+# outside, on ports 80 and 443; it gets the TLS certificates automatically.
+#
+#   cp .env.production.example .env   # then fill in the values
+#   docker compose up -d --build      # .env sets COMPOSE_FILE=docker-compose.prod.yml
+name: ${COMPOSE_PROJECT_NAME:-vereinfacht}
+
+networks:
+  stack:
+    external: false
+
+volumes:
+  mariadb:
+  api-storage-private: # receipts and other media (MEDIA_DISK=private)
+  api-storage-public: # public files (Filament uploads), served via public/storage
+  api-logs:
+  caddy-data: # TLS certificates
+  caddy-config:
+
+x-api: &api
+  build:
+    context: .
+    dockerfile: ./docker/api/api.Dockerfile
+    target: production
+  image: vereinfacht-api:latest
+  depends_on:
+    - database
+  networks:
+    - stack
+  volumes:
+    - api-storage-private:/var/www/html/storage/app/private
+    - api-storage-public:/var/www/html/storage/app/public
+    - api-logs:/var/www/html/storage/logs
+  restart: unless-stopped
+  environment: &api-environment
+    APP_NAME: ${APP_NAME:-vereinfacht}
+    APP_ENV: production
+    APP_KEY: ${APP_KEY:?Set APP_KEY in .env, see docs/hosting.md}
+    APP_DEBUG: 'false'
+    APP_URL: https://${API_HOST:?Set API_HOST in .env}
+    WEB_APPLICATION_URL: https://${WEB_HOST:?Set WEB_HOST in .env}
+    LOG_CHANNEL: daily
+    LOG_LEVEL: ${LOG_LEVEL:-warning}
+    DB_CONNECTION: mysql
+    DB_HOST: database
+    DB_PORT: 3306
+    DB_DATABASE: verein
+    DB_USERNAME: verein
+    DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    CACHE_DRIVER: file
+    SESSION_DRIVER: file
+    SESSION_SECURE_COOKIE: 'true'
+    QUEUE_CONNECTION: sync
+    FILESYSTEM_DISK: local
+    FILAMENT_FILESYSTEM_DISK: public
+    MEDIA_DISK: private
+    MAIL_MAILER: smtp
+    MAIL_HOST: ${MAIL_HOST:?Set MAIL_HOST in .env}
+    MAIL_PORT: ${MAIL_PORT:-587}
+    MAIL_USERNAME: ${MAIL_USERNAME:-}
+    MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-tls}
+    MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:?Set MAIL_FROM_ADDRESS in .env}
+    MAIL_FROM_NAME: ${MAIL_FROM_NAME:-vereinfacht}
+    OH_DEAR_HEALTH_CHECK_SECRET: ${OH_DEAR_HEALTH_CHECK_SECRET:-}
+
+services:
+  database:
+    image: mariadb:11.8
+    volumes:
+      - mariadb:/var/lib/mysql
+    networks:
+      - stack
+    restart: unless-stopped
+    # no ports: only the api containers reach the database
+    environment:
+      - MARIADB_RANDOM_ROOT_PASSWORD=true
+      - MARIADB_DATABASE=verein
+      - MARIADB_USER=verein
+      - MARIADB_PASSWORD=${DB_PASSWORD:?Set DB_PASSWORD in .env}
+
+  # Laravel API and Filament admin panel (nginx + php-fpm). Runs the migrations on start.
+  api:
+    <<: *api
+
+  # Runs the scheduled tasks (app/Console/Kernel.php) every minute.
+  scheduler:
+    <<: *api
+    depends_on:
+      - api
+    environment:
+      <<: *api-environment
+      RUN_MIGRATIONS: 'false'
+    command: ['su-exec', 'verein', 'php', '/var/www/html/artisan', 'schedule:work']
+
+  # Next.js club management and application forms.
+  web_application:
+    build:
+      context: .
+      dockerfile: ./docker/web_application/web_application.Dockerfile
+    image: vereinfacht-web:latest
+    depends_on:
+      - api
+    networks:
+      - stack
+    restart: unless-stopped
+    environment:
+      WEB_APPLICATION_URL: https://${WEB_HOST}
+      NEXTAUTH_URL: https://${WEB_HOST}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?Set NEXTAUTH_SECRET in .env, see docs/hosting.md}
+      # server side requests go to the api container directly, not through the proxy
+      API_DOMAIN: http://api
+      API_PATH: /api/v1
+      API_BEARER_TOKEN: ${API_BEARER_TOKEN:-}
+      ADMIN_LOGIN_PATHNAME: /admin/auth/login
+      SUPPORT_EMAIL_ADDRESS: ${SUPPORT_EMAIL_ADDRESS:-${MAIL_FROM_ADDRESS}}
+      SUPPORT_PHONE_NUMBER: ${SUPPORT_PHONE_NUMBER:-}
+      SIGNAL_INVITE_URL: ${SIGNAL_INVITE_URL:-}
+
+  # Reverse proxy with automatic HTTPS for both domains (docker/caddy/Caddyfile).
+  caddy:
+    image: caddy:2.10
+    depends_on:
+      - api
+      - web_application
+    networks:
+      - stack
+    ports:
+      - ${HTTP_PORT:-80}:80
+      - ${HTTPS_PORT:-443}:443
+      - ${HTTPS_PORT:-443}:443/udp
+    restart: unless-stopped
+    environment:
+      WEB_HOST: ${WEB_HOST}
+      API_HOST: ${API_HOST}
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config

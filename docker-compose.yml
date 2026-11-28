@@ -1,5 +1,6 @@
 # Attention:
 # This compose file is designed to be used in a development environment.
+# For a server use docker-compose.prod.yml, see docs/hosting.md.
 # It includes services for the database, API, API documentation, web application, and tooling.
 name: vereinfacht
 
@@ -30,6 +31,7 @@ services:
     build:
       context: .
       dockerfile: ./docker/api/api.Dockerfile
+      target: development
       args:
         USER_ID: $USER_ID
         GROUP_ID: $GROUP_ID

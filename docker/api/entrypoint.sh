@@ -17,15 +17,20 @@ if [ "${SKIP_ARTISAN_CACHE:-false}" != "true" ]; then
     php /var/www/html/artisan view:cache
     php /var/www/html/artisan event:cache
 fi
-# Wait until db is online
-echo "Wait for DB to be ready"
-while ! nc -z database 3306; do
-    sleep 0.5
-    echo "Wait 0.5 seconds"
-done
-echo "DB is ready"
-sleep 1
-php /var/www/html/artisan migrate --force
+
+# Only one container should migrate: the scheduler (docker-compose.prod.yml)
+# shares the database with the api container and sets RUN_MIGRATIONS=false.
+if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
+    # Wait until db is online
+    echo "Wait for DB to be ready"
+    while ! nc -z "${DB_HOST:-database}" "${DB_PORT:-3306}"; do
+        sleep 0.5
+        echo "Wait 0.5 seconds"
+    done
+    echo "DB is ready"
+    sleep 1
+    php /var/www/html/artisan migrate --force
+fi
 
 # This script runs as root, so the caches created above (and files created on a
 # mounted host directory) belong to root. php-fpm runs as ${USER_NAME} and needs

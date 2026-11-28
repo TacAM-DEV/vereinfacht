@@ -1,0 +1,139 @@
+# Hosting vereinfacht on a server
+
+This guide sets up vereinfacht on your own server with Docker: the web frontend for the club management and the application forms, the API with the admin panel, a database, and a reverse proxy that gets the HTTPS certificates automatically.
+
+For local development use `./setup.sh` instead (see the [README](../README.md#installation)).
+
+## Overview
+
+```
+                 ┌──────────────────────── server ─────────────────────────┐
+ browser ──443──▶│ caddy ──▶ web_application (Next.js)  ── club management │
+                 │   │            │ server side requests                   │
+                 │   └──────▶ api (Laravel + Filament)  ── admin panel      │
+                 │                │            ▲                           │
+                 │            database      scheduler (schedule:work)       │
+                 └─────────────────────────────────────────────────────────┘
+```
+
+| service           | what it does                                                                                  |
+| ----------------- | --------------------------------------------------------------------------------------------- |
+| `caddy`           | the only service reachable from outside (ports 80/443), HTTPS via Let's Encrypt for both domains |
+| `web_application` | Next.js frontend: club management (`/de/admin/...`) and the public application forms          |
+| `api`             | Laravel JSON:API and the Filament admin panel for super admins, runs the migrations on start   |
+| `scheduler`       | runs the scheduled tasks every minute (`app/Console/Kernel.php`)                               |
+| `database`        | MariaDB, not reachable from outside                                                            |
+
+Everything is configured in one `.env` file next to `docker-compose.prod.yml`.
+
+## Requirements
+
+- A Linux server with [Docker](https://docs.docker.com/engine/install/) and Docker Compose v2. 2 CPU cores, 4 GB RAM and 20 GB disk are enough for a few clubs; building the images needs most of the memory.
+- Two domains (or subdomains) with DNS records (`A`, and `AAAA` for IPv6) pointing to the server, for example
+  - `verein.example.org` – web frontend
+  - `api.verein.example.org` – API and admin panel
+- Ports 80 and 443 open in the firewall (Caddy needs port 80 for the certificate challenge).
+- An SMTP account for sending mails (applications, welcome mails, password reset), for example from your mail provider.
+
+## First installation
+
+1. **Get the code**
+
+    ```sh
+    git clone https://github.com/zGLados/vereinfacht.git
+    cd vereinfacht
+    ```
+
+2. **Create the `.env` file**
+
+    ```sh
+    cp .env.production.example .env
+    ```
+
+    Fill in the domains, the SMTP account and the secrets. Create the random values with:
+
+    ```sh
+    echo "base64:$(openssl rand -base64 32)"   # APP_KEY – never change it afterwards
+    openssl rand -hex 32                       # DB_PASSWORD
+    openssl rand -base64 32                    # NEXTAUTH_SECRET
+    ```
+
+    Leave `API_BEARER_TOKEN` empty for now, it is created in step 4.
+
+    `.env` sets `COMPOSE_FILE=docker-compose.prod.yml`, so all `docker compose` commands below use the production setup without `-f`. Keep `.env` private (`chmod 600 .env`), it is not part of git.
+
+3. **Build and start**
+
+    ```sh
+    docker compose up -d --build
+    docker compose logs -f api      # wait for "ready to handle connections", then Ctrl+C
+    ```
+
+    The first build takes several minutes. On start the API runs the database migrations.
+
+4. **Create the super admin, the first club and the API token**
+
+    ```sh
+    docker compose exec api php artisan app:install
+    ```
+
+    The command asks for the super admin (name, email, password with at least 12 characters) and the first club (title, email, address). It also adds the chart of tax accounts (SKR 03). At the end it prints the **API token for the web frontend**. It is shown only once.
+
+    Put the token into `API_BEARER_TOKEN` in `.env` and restart the web frontend:
+
+    ```sh
+    docker compose up -d web_application
+    ```
+
+5. **Log in**
+
+    - Admin panel: `https://api.verein.example.org` with the super admin. Here you create more clubs and the users of a club. A user with the role *club admin* gets a welcome mail.
+    - Club management: `https://verein.example.org` with a club admin user.
+    - Application form of a club: `https://verein.example.org/de/<club-slug>/apply`
+
+## Updating
+
+```sh
+git pull
+docker compose up -d --build
+```
+
+The API runs new migrations on start. Make a backup before you update (see below).
+
+## Backups
+
+Back up the database and the uploaded files (receipts, statements, logos). Example for a nightly cron job in the project folder:
+
+```sh
+# database
+docker compose exec -T database sh -c 'mariadb-dump -u verein -p"$MARIADB_PASSWORD" verein' | gzip > backup/db-$(date +%F).sql.gz
+
+# uploaded files (volumes api-storage-private and api-storage-public)
+docker compose exec -T api tar -czf - -C /var/www/html/storage/app private public > backup/files-$(date +%F).tar.gz
+```
+
+Copy the backups to another place (another server or a storage provider) and test a restore from time to time. Keep `.env` in a password manager: without `APP_KEY` and `DB_PASSWORD` a backup is hard to use.
+
+Restore the database:
+
+```sh
+gunzip -c backup/db-2026-01-01.sql.gz | docker compose exec -T database sh -c 'mariadb -u verein -p"$MARIADB_PASSWORD" verein'
+```
+
+## Maintenance
+
+| task                                    | command                                                          |
+| --------------------------------------- | ---------------------------------------------------------------- |
+| show logs                               | `docker compose logs -f api web_application caddy`               |
+| Laravel log                             | `docker compose exec api tail -n 100 storage/logs/laravel-$(date +%F).log` |
+| new API token for the web frontend      | `docker compose exec api php artisan app:web-token`, then put it into `.env` and run `docker compose up -d web_application` (the old token stops working at once) |
+| stop / start                            | `docker compose down` / `docker compose up -d` (the data stays in the volumes) |
+| shell in the API container              | `docker compose exec api bash`                                   |
+
+## Notes
+
+- **Mails are sent synchronously** (`QUEUE_CONNECTION=sync`). If the SMTP server is slow, saving an application takes longer.
+- **Changing a value in `.env`:** run `docker compose up -d`, Compose recreates the containers whose settings changed. The API caches its configuration on start.
+- **`DB_PASSWORD`** is used when the database volume is created the first time. Changing it later in `.env` does not change it in the database.
+- **Other ports:** `HTTP_PORT` and `HTTPS_PORT` in `.env` change the ports Caddy listens on. Let's Encrypt needs 80 and 443, so only change them if another proxy in front of Caddy handles TLS – or replace the `caddy` service with your own reverse proxy (forward the web domain to `web_application:3000` and the API domain to `api:80`).
+- **Testing the setup locally:** set `WEB_HOST=web.localhost` and `API_HOST=api.localhost`. Caddy then uses its own local certificates (the browser warns once per domain), and mails can be caught with a [Mailpit](https://mailpit.axllent.org/) container on the same network (`MAIL_HOST=mailpit`, `MAIL_PORT=1025`).

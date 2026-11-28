@@ -1,5 +1,11 @@
+# Stages:
+#   base         PHP, nginx and extensions, shared by all stages
+#   development  copies api/ as it is (docker-compose.yml mounts it anyway)
+#   production   (default) installs the composer packages and builds the assets itself,
+#                used by docker-compose.prod.yml – see docs/hosting.md
+
 # Define base image
-FROM php:8.3-fpm-alpine3.24
+FROM php:8.3-fpm-alpine3.24 AS base
 
 # Define build arguments
 ARG USER_ID
@@ -43,6 +49,7 @@ RUN apk update && apk add \
     imagemagick \
     imagemagick-dev \
     ghostscript \
+    su-exec \
     autoconf \
     g++ \
     make
@@ -81,10 +88,9 @@ COPY docker/api/php.ini "$PHP_INI_DIR/conf.d/zzz-custom-php.ini"
 # Copy php-fpm configuration
 COPY docker/api/php-fpm-www.conf /usr/local/etc/php-fpm.d/zzz-www.conf
 
-# Copy app content
-COPY --chown=${USER_NAME}:${GROUP_NAME} api/ /var/www/html
-COPY --chown=${USER_NAME}:${GROUP_NAME} docker/api/entrypoint.sh /var/www/docker/entrypoint.sh
-COPY --chown=${USER_NAME}:${GROUP_NAME} docker/api/startup.sh /var/www/docker/startup.sh
+# Copy start scripts
+COPY docker/api/entrypoint.sh /var/www/docker/entrypoint.sh
+COPY docker/api/startup.sh /var/www/docker/startup.sh
 
 # Make scripts executeable
 RUN chmod +x /var/www/docker/entrypoint.sh
@@ -93,3 +99,37 @@ RUN chmod +x /var/www/docker/startup.sh
 # Start app
 ENTRYPOINT ["bash", "/var/www/docker/entrypoint.sh"]
 CMD ["bash", "/var/www/docker/startup.sh"]
+
+
+# Development: the api folder is mounted over /var/www/html (docker-compose.yml),
+# composer and npm run in the tooling container.
+FROM base AS development
+COPY --chown=${USER_NAME}:${GROUP_NAME} api/ /var/www/html
+
+
+# Production build step 1: composer packages without dev dependencies.
+FROM base AS vendor
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+WORKDIR /var/www/html
+COPY api/composer.json api/composer.lock ./
+RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --no-scripts --no-autoloader
+COPY api/ ./
+# The post-autoload-dump scripts discover the packages and publish the Filament
+# and Livewire assets (public/js, public/css, public/vendor – not in git).
+RUN composer dump-autoload --no-dev --optimize --no-interaction
+
+
+# Production build step 2: Vite assets (Filament theme). The theme reads the
+# Filament sources from vendor/, so it builds on the vendor stage.
+FROM node:26-alpine3.24 AS assets
+WORKDIR /app
+COPY api/package.json api/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY --from=vendor /var/www/html ./
+RUN npm run build
+
+
+# Production: code, composer packages and built assets in the image, no mounts.
+FROM base AS production
+COPY --from=vendor --chown=${USER_NAME}:${GROUP_NAME} /var/www/html /var/www/html
+COPY --from=assets --chown=${USER_NAME}:${GROUP_NAME} /app/public/build /var/www/html/public/build

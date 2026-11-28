@@ -98,7 +98,8 @@ step "Restarting API so it picks up the new configuration"
 docker compose restart api
 
 if [ "$MODE" = production ]; then
-    # The image build copies web_application/.env.local, so this has to run after the token is written.
+    # The container reads web_application/.env.local at start (env_file in docker-compose.yml),
+    # so this has to run after the token is written.
     step "Building and starting production frontend"
     docker compose up -d --build web_application
 fi
