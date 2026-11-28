@@ -8,6 +8,13 @@ const nextConfig: NextConfig = {
     // The e2e container reaches the dev server via the docker hostname "tooling".
     // Only affects "next dev", which blocks other origins by default.
     allowedDevOrigins: ['tooling'],
+    experimental: {
+        serverActions: {
+            // statement imports are sent through a server action, the import
+            // schema allows files up to 5 MB (default limit: 1 MB)
+            bodySizeLimit: '6mb',
+        },
+    },
     turbopack: {
         root: __dirname,
         rules: {
