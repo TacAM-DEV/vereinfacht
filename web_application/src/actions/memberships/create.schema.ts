@@ -35,7 +35,7 @@ export const membershipDateRefinement = (
     if (endedAt <= startedAt) {
         ctx.addIssue({
             code: 'custom',
-            message: 'End date must be after start date',
+            message: 'error.validation.end_date_after_start_date',
             path: ['endedAt'],
         });
     }

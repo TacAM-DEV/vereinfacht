@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation';
 import { forgotPasswordSchema } from '@/actions/users/password.schema';
 import { useToast } from '@/hooks/toast/use-toast';
 import Text from '@/app/components/Text/Text';
+import { translateMessage } from '@/utils/translate-message';
 
 export default function ForgotPassword() {
     const t = useTranslations();
@@ -31,7 +32,7 @@ export default function ForgotPassword() {
         });
 
         if (!result.success) {
-            setServerError(result.error.issues[0].message);
+            setServerError(translateMessage(t, result.error.issues[0].message));
             setIsLoading(false);
             return;
         }

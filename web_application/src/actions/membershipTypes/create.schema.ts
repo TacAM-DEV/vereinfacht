@@ -18,7 +18,7 @@ export const translationSchema = z
             );
         },
         {
-            message: 'Mindestens eine Sprache muss ausgefüllt sein.',
+            message: 'error.validation.translation_required',
         },
     );
 

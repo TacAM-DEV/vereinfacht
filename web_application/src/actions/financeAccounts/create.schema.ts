@@ -9,7 +9,7 @@ export const ibanSchema = z
     .transform(normalizeIban)
     .pipe(
         z.stringFormat('iban', normalizedIbanPattern, {
-            message: 'Please enter a valid IBAN.',
+            message: 'error.validation.iban',
         }),
     );
 
@@ -35,7 +35,7 @@ export const financeAccountAttributesSchema = z
         if (data.accountType === 'bank_account' && !data.iban) {
             ctx.addIssue({
                 code: 'custom',
-                message: 'IBAN is required when type is bank_account',
+                message: 'error.validation.iban_required',
                 path: ['data', 'attributes', 'iban'],
             });
         }
@@ -46,7 +46,7 @@ export const financeAccountAttributesSchema = z
         ) {
             ctx.addIssue({
                 code: 'custom',
-                message: 'Initial balance is required when type is cash_box',
+                message: 'error.validation.initial_balance_required',
                 path: ['data', 'attributes', 'initialBalance'],
             });
         }

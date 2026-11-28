@@ -3,10 +3,10 @@ import { z } from 'zod';
 export const amountSchema = z
     .string()
     .refine((value) => !isNaN(Number(value)), {
-        message: 'Amount must be a number',
+        message: 'error.validation.amount_not_a_number',
     })
     .refine((value) => Number(value) !== 0, {
-        message: 'Amount must not be zero',
+        message: 'error.validation.amount_not_zero',
     });
 
 export const statementAttributesSchema = z.object({
