@@ -57,7 +57,7 @@ export default function ReceiptsTable({
                         options={receiptTypeOptions ?? []}
                         parser={listReceiptSearchParams.receiptType}
                         paramKey={column.id}
-                        translationKey={'receipt.receipt_type.label'}
+                        translationKey={'receipt.receipt_type'}
                     />
                 ) : (
                     t('receipt.receipt_type.label')
