@@ -6,6 +6,8 @@ use App\Models\User;
 use App\Models\PaymentPeriod;
 use App\Policies\RolePolicy;
 use App\Policies\PaymentPeriodPolicy;
+use App\Models\DashboardLink;
+use App\Policies\DashboardLinkPolicy;
 use App\Policies\PermissionPolicy;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Gate;
@@ -23,6 +25,7 @@ class AuthServiceProvider extends ServiceProvider
         Role::class => RolePolicy::class,
         Permission::class => PermissionPolicy::class,
         PaymentPeriod::class => PaymentPeriodPolicy::class,
+        DashboardLink::class => DashboardLinkPolicy::class,
     ];
 
     /**

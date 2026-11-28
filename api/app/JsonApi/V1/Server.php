@@ -34,6 +34,7 @@ use App\JsonApi\V1\Transactions\TransactionSchema;
 use LaravelJsonApi\Core\Exceptions\JsonApiException;
 use LaravelJsonApi\Core\Server\Server as BaseServer;
 use App\JsonApi\V1\PaymentPeriods\PaymentPeriodSchema;
+use App\JsonApi\V1\DashboardLinks\DashboardLinkSchema;
 use App\JsonApi\V1\FinanceAccounts\FinanceAccountSchema;
 use App\JsonApi\V1\FinanceContacts\FinanceContactSchema;
 use App\JsonApi\V1\MembershipTypes\MembershipTypeSchema;
@@ -164,6 +165,7 @@ class Server extends BaseServer
             StatementSchema::class,
             TransactionSchema::class,
             PaymentPeriodSchema::class,
+            DashboardLinkSchema::class,
             MembershipTypeSchema::class,
             FinanceAccountSchema::class,
             FinanceContactSchema::class,

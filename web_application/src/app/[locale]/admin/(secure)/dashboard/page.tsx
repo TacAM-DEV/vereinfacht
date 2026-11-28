@@ -1,24 +1,47 @@
 import { getCurrentClub } from '@/actions/clubs/getCurrent';
 import Loading from '@/app/[locale]/loading';
 import { auth } from '@/utils/auth';
-import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
-import CardJoinSignalChat from '../components/CardJoinSignalChat';
-import CardSupport from '../components/CardSupport';
+import { redirect, unstable_rethrow } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
+import { AdminApi, DashboardLinkResource } from '@/services/admin-api';
+import CardDashboardLink from '../components/CardDashboardLink';
 import CardVisitApplyForm from '../components/CardVisitApplyForm';
 import CardVisitClubWebsite from '../components/CardVisitClubWebsite';
-import IconEmail from '/public/svg/email.svg';
-import IconPhone from '/public/svg/phone.svg';
+
+/**
+ * The support buttons of the admin console; the dashboard is shown without
+ * them if they cannot be loaded.
+ */
+async function getDashboardLinks(
+    accessToken: string,
+    clubId: string | number,
+): Promise<DashboardLinkResource[]> {
+    try {
+        const api = new AdminApi(accessToken, clubId);
+        api.setLocale(await getLocale());
+
+        return (await api.getDashboardLinks()).data;
+    } catch (error) {
+        // e.g. the redirect to the login when the session has expired
+        unstable_rethrow(error);
+        console.error('Could not load the dashboard links.', error);
+
+        return [];
+    }
+}
 
 export default async function DashboardPage() {
     const session = await auth();
-    const t = await getTranslations();
 
     if (!session || !session.club_id) {
         return redirect('/login');
     }
 
     const club = await getCurrentClub();
+    const dashboardLinks = await getDashboardLinks(
+        session.accessToken,
+        session.club_id,
+    );
 
     if (!club) {
         return <Loading />;
@@ -36,25 +59,14 @@ export default async function DashboardPage() {
                         logoUrl={club.logoUrl}
                     />
                 )}
-                {process.env.SIGNAL_INVITE_URL != null && (
-                    <CardJoinSignalChat url={process.env.SIGNAL_INVITE_URL} />
-                )}
-                {process.env.SUPPORT_PHONE_NUMBER != null && (
-                    <CardSupport
-                        url={`tel:${process.env.SUPPORT_PHONE_NUMBER.replace(/\s/g, '')}`}
-                        title={t('admin.support_phone')}
-                        text={process.env.SUPPORT_PHONE_NUMBER}
-                        icon={<IconPhone className="mb-2 h-8 fill-blue-500" />}
+                {dashboardLinks.map((link, index) => (
+                    <CardDashboardLink
+                        key={link.id}
+                        link={link.attributes}
+                        // the support buttons start in a new row
+                        className={index === 0 ? 'col-start-1' : undefined}
                     />
-                )}
-                {process.env.SUPPORT_EMAIL_ADDRESS != null && (
-                    <CardSupport
-                        url={`mailto:${process.env.SUPPORT_EMAIL_ADDRESS}`}
-                        title={t('admin.support_email')}
-                        text={process.env.SUPPORT_EMAIL_ADDRESS}
-                        icon={<IconEmail className="mb-2 h-8 fill-blue-500" />}
-                    />
-                )}
+                ))}
             </div>
         </div>
     );

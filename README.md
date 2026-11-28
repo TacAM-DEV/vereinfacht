@@ -122,6 +122,16 @@ Email: hello@vereinfacht.digital
 Password: password
 ```
 
+#### Dashboard links
+
+The support buttons on the dashboard of the club management (e.g. Signal chat, support phone and e-mail) are the same for all clubs and are managed in the admin panel under **Dashboard links**: title and text in German and English, target (`https://…`, `mailto:…` or `tel:…`), icon and order. The fake database seeder creates example links.
+
+They replace the former environment variables `SIGNAL_INVITE_URL`, `SUPPORT_PHONE_NUMBER` and `SUPPORT_EMAIL_ADDRESS` of the web frontend. To take over existing values once, run (every option is optional):
+
+```sh
+php artisan dashboard-links:import --signal="<SIGNAL_INVITE_URL>" --phone="<SUPPORT_PHONE_NUMBER>" --email="<SUPPORT_EMAIL_ADDRESS>"
+```
+
 #### Swagger API docs
 
 The Swagger API docs are available at the API URL via the path `/docs`. For local development this is [http://localhost:3002](http://localhost:3002).
