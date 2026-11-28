@@ -9,35 +9,31 @@ describe("Membership table filter", () => {
     it("can filter memberships table by status", () => {
         const statuses = ["active", "applied", "cancelled"];
 
-        // Selecting an option updates the URL, the table is reloaded and the
-        // menu closes, so it is opened again for every step.
-        function toggleOption(option: string) {
-            cy.get('[role="menu"]').should("not.exist");
-            cy.get(filterButton).click();
-            cy.get(option).click();
-            cy.get('[role="menu"]').should("not.exist");
-        }
-
         statuses.forEach((status) => {
             const option = `[data-cy="option-${status}"]`;
             const label = `[data-cy="option-${status}-label"]`;
 
-            toggleOption(option);
-            cy.url().should("include", status);
-
+            // select: the URL changes, the table is reloaded and the menu
+            // closes
             cy.get(filterButton).click();
-            cy.get(option).should("have.attr", "aria-checked", "true");
             cy.get(label)
                 .invoke("text")
                 .then((labelText) => {
-                    cy.get('[data-cy="0_status-cell"]').should(
-                        "contain",
-                        labelText.trim()
-                    );
-                });
-            cy.focused().type("{esc}");
+                    cy.get(option).click();
+                    cy.get('[role="menu"]').should("not.exist");
+                    cy.url().should("include", status);
 
-            toggleOption(option);
+                    // wait for the reloaded table before opening the menu
+                    // again, the reload would close it
+                    cy.get('[data-cy="0_status-cell"]')
+                        .filter(":visible")
+                        .should("contain", labelText.trim());
+                });
+
+            // the option is checked; deselect it in the open menu
+            cy.get(filterButton).click();
+            cy.get(option).should("have.attr", "aria-checked", "true").click();
+            cy.get('[role="menu"]').should("not.exist");
             cy.url().should("not.include", status);
         });
     });
