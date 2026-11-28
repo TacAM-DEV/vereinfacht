@@ -109,8 +109,17 @@ Cypress.Commands.add(
 // server can get lost and forms are submitted natively.
 // Plain polling instead of cy.get(): nested cy commands inside an overwritten
 // visit block the command queue.
-Cypress.Commands.overwrite("visit", (originalFn, url, options) =>
-    originalFn(url, options).then(
+Cypress.Commands.overwrite("visit", (originalFn, url, options) => {
+    // only pages of the web application set the marker, not e.g. the
+    // Filament admin console of the API
+    const baseUrl = Cypress.config("baseUrl") as string;
+    const target = new URL(String(url), baseUrl);
+
+    if (target.origin !== new URL(baseUrl).origin) {
+        return originalFn(url, options);
+    }
+
+    return originalFn(url, options).then(
         (win) =>
             new Cypress.Promise((resolve, reject) => {
                 const started = Date.now();
@@ -129,5 +138,5 @@ Cypress.Commands.overwrite("visit", (originalFn, url, options) =>
                 };
                 check();
             }),
-    ),
-);
+    );
+});

@@ -10,6 +10,7 @@ import {
     shouldUseDarkMode,
 } from '@/utils/colors';
 import Footer from '@/app/components/Footer';
+import HydrationMarker from '@/app/components/HydrationMarker';
 
 interface Props {
     children: ReactNode;
@@ -58,6 +59,7 @@ export default async function ClubLayout({ children, params }: Props) {
             ].join(' ')}
         >
             {children}
+            <HydrationMarker />
             <Footer />
         </div>
     );
