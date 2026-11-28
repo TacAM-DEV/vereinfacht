@@ -4,6 +4,7 @@ import Text from '@/app/components/Text/Text';
 import Footer from '@/app/components/Footer';
 import LanguageSelector from '@/app/components/LanguageSelector';
 import ThemeSwitcher from '@/app/components/ThemeSwitcher';
+import HydrationMarker from '@/app/components/HydrationMarker';
 
 export default function AuthLayout({ children }: PropsWithChildren) {
     const t = useTranslations();
@@ -28,6 +29,7 @@ export default function AuthLayout({ children }: PropsWithChildren) {
                     {t('admin.title')}
                 </Text>
                 {children}
+                <HydrationMarker />
             </div>
             <Footer />
         </div>

@@ -11,6 +11,7 @@ import { auth } from '@/utils/auth';
 import { AdminApi } from '@/services/admin-api';
 import { MenuProvider } from './components/Navigation/MenuProvider';
 import TopBar from './components/Navigation/TopBar';
+import HydrationMarker from '@/app/components/HydrationMarker';
 
 export default async function SecureLayout({ children }: PropsWithChildren) {
     const club = await getCurrentClub();
@@ -47,7 +48,10 @@ export default async function SecureLayout({ children }: PropsWithChildren) {
                 <div className="flex w-full flex-1 flex-col overflow-hidden md:flex-row">
                     <Navigation />
                     <div className="flex w-full flex-1 flex-col overflow-y-auto">
-                        <ContentContainer>{children}</ContentContainer>
+                        <ContentContainer>
+                            {children}
+                            <HydrationMarker />
+                        </ContentContainer>
                     </div>
                 </div>
             </div>

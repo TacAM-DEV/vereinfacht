@@ -6,6 +6,7 @@ import Text from '@/app/components/Text/Text';
 import { useEffect } from 'react';
 import IconRefresh from '/public/svg/refresh.svg';
 import MessageBox from '@/app/components/MessageBox';
+import HydrationMarker from '@/app/components/HydrationMarker';
 
 interface Props {
     error: Error;
@@ -22,6 +23,7 @@ export default function Error({ error, reset }: Props) {
 
     return (
         <div className="mx-auto my-10 max-w-md px-6">
+            <HydrationMarker />
             <Text preset="headline">{t('error.headline')}</Text>
             <Text>{t('error.description')}</Text>
             {/* In production Next.js replaces server error messages with a generic English text. */}
