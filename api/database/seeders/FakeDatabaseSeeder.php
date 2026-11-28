@@ -20,6 +20,7 @@ class FakeDatabaseSeeder extends Seeder
             FakeFinanceContactSeeder::class,
             FakeTaxAccountSeeder::class,
             FakeReceiptSeeder::class,
+            DashboardLinkSeeder::class,
         ]);
     }
 }

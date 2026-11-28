@@ -5,6 +5,20 @@ import { redirect } from '@/i18n/navigation';
 import { ApiForbiddenError, translatedError } from '@/lib/api/errors';
 import { ApiEndpoints } from './api-endpoints';
 
+export type DashboardLinkIcon = 'link' | 'phone' | 'email' | 'signal';
+
+export interface DashboardLinkResource {
+    id: string;
+    type: 'dashboard-links';
+    attributes: {
+        title: string;
+        description: string | null;
+        url: string;
+        icon: DashboardLinkIcon;
+        sort: number;
+    };
+}
+
 export interface ManagedClub {
     id: string;
     title: string;
@@ -14,6 +28,19 @@ export interface ManagedClub {
 export class AdminApi extends ApiEndpoints {
     constructor(bearerToken?: string, clubId?: string | number) {
         super(bearerToken, clubId);
+    }
+
+    /**
+     * Support buttons of the dashboard, managed in the admin console and the
+     * same for all clubs. Cached for a minute, so changes show up quickly.
+     */
+    async getDashboardLinks() {
+        return (await this.request({
+            method: 'GET',
+            path: 'dashboard-links',
+            revalidate: 60,
+            tags: ['dashboard-links'],
+        })) as { data: DashboardLinkResource[] };
     }
 
     /** The clubs the user can manage (club admin role), for the club switcher. */
