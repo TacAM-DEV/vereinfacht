@@ -6,6 +6,7 @@ import { Input } from '../ui/input';
 import InputLabel from './InputLabel';
 import UploadQueueItem from './UploadQueueItem';
 import { TMediaDeserialized } from '@/types/resources';
+import { translateMessage } from '@/utils/translate-message';
 
 interface MediaInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     id: string;
@@ -117,11 +118,18 @@ export function MediaInput({
             });
         } else {
             setUploadQueue((queue) => queue.filter((_, i) => i !== index));
+            // reason of the upload schema, e.g. file too large
+            const reason: string | undefined = result.details?.[0]?.message;
             toast({
                 variant: 'error',
-                description: t('notification.media.upload.error', {
-                    fileName: task.rawFile.name,
-                }),
+                description: [
+                    t('notification.media.upload.error', {
+                        fileName: task.rawFile.name,
+                    }),
+                    reason ? translateMessage(t, reason) : '',
+                ]
+                    .join(' ')
+                    .trim(),
             });
         }
     }

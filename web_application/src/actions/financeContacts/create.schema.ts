@@ -21,28 +21,29 @@ export const financeContactAttributesSchema = z
         city: z.string().min(2).max(255),
         country: z.string().min(2).max(255).optional(),
     })
+    // empty inputs arrive as undefined; paths are relative to the attributes
     .superRefine((data, ctx) => {
-        if (data.contactType === 'company' && data.companyName === '') {
+        if (data.contactType === 'company' && !data.companyName) {
             ctx.addIssue({
                 code: 'custom',
-                message: 'Company name is required when type is company',
-                path: ['data', 'attributes', 'companyName'],
+                message: 'error.validation.company_name_required',
+                path: ['companyName'],
             });
         }
 
-        if (data.contactType === 'person' && data.firstName === '') {
+        if (data.contactType === 'person' && !data.firstName) {
             ctx.addIssue({
                 code: 'custom',
-                message: 'First name is required when type is person',
-                path: ['data', 'attributes', 'firstName'],
+                message: 'error.validation.first_name_required',
+                path: ['firstName'],
             });
         }
 
-        if (data.contactType === 'person' && data.lastName === '') {
+        if (data.contactType === 'person' && !data.lastName) {
             ctx.addIssue({
                 code: 'custom',
-                message: 'Last name is required when type is person',
-                path: ['data', 'attributes', 'lastName'],
+                message: 'error.validation.last_name_required',
+                path: ['lastName'],
             });
         }
     });

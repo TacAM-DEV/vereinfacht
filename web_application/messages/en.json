@@ -258,11 +258,30 @@
         "try_again": "Try again",
         "unknown": "Unknown error",
         "validation": {
+            "amount_not_a_number": "The amount must be a number.",
+            "amount_not_zero": "The amount must not be zero.",
+            "company_name_required": "A company name is required for a company.",
+            "end_date_after_start_date": "The end date must be after the start date.",
+            "file_too_large": "The file must be smaller than 5 MB.",
+            "file_type_media": "Allowed file types: JPEG, PNG and PDF.",
+            "file_type_not_supported": "This file type is not supported.",
+            "first_name_required": "A first name is required for a person.",
             "general": "Validation failed. Please check your input.",
             "iban": "Please enter a valid IBAN.",
+            "iban_required": "An IBAN is required for a bank account.",
+            "initial_balance_required": "An initial balance is required for a cash box.",
+            "last_name_required": "A last name is required for a person.",
             "max_length": "Please enter at most {max} characters.",
             "min_length": "Please enter at least {min} characters.",
-            "required": "This field is required."
+            "password_lowercase": "The password must contain at least one lowercase letter.",
+            "password_min_length": "The password must be at least 8 characters long.",
+            "password_number": "The password must contain at least one number.",
+            "password_special_character": "The password must contain at least one special character.",
+            "password_uppercase": "The password must contain at least one uppercase letter.",
+            "passwords_do_not_match": "The passwords do not match.",
+            "required": "This field is required.",
+            "reset_token": "The reset link is invalid.",
+            "translation_required": "At least one language must be filled in."
         }
     },
     "finance": {

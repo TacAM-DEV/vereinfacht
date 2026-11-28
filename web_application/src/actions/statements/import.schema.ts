@@ -12,7 +12,7 @@ export const importStatementsSchema = z.object({
             if (file.size >= 5 * 1024 * 1024) {
                 ctx.addIssue({
                     code: 'custom',
-                    message: 'File size must be less than 5MB',
+                    message: 'error.validation.file_too_large',
                     path: ['file'],
                 });
             }
@@ -38,7 +38,7 @@ export const importStatementsSchema = z.object({
             if (!allowedTypes.includes(file.type) && !hasValidExtension) {
                 ctx.addIssue({
                     code: 'custom',
-                    message: 'File type not supported.',
+                    message: 'error.validation.file_type_not_supported',
                     path: ['file'],
                 });
             }

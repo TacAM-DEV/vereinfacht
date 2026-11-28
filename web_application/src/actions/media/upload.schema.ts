@@ -12,7 +12,7 @@ export const uploadSchema = z.object({
             if (file.size >= 5 * 1024 * 1024) {
                 ctx.addIssue({
                     code: 'custom',
-                    message: 'File size must be less than 5MB',
+                    message: 'error.validation.file_too_large',
                     path: ['file'],
                 });
             }
@@ -23,7 +23,7 @@ export const uploadSchema = z.object({
             ) {
                 ctx.addIssue({
                     code: 'custom',
-                    message: 'File type must be JPEG, PNG, or PDF',
+                    message: 'error.validation.file_type_media',
                     path: ['file'],
                 });
             }

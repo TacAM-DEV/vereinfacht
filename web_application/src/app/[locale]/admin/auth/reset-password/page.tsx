@@ -11,6 +11,7 @@ import { useSearchParams } from 'next/navigation';
 import { resetPassword } from '@/actions/users/resetPassword';
 import { resetPasswordSchema } from '@/actions/users/password.schema';
 import { useToast } from '@/hooks/toast/use-toast';
+import { translateMessage } from '@/utils/translate-message';
 
 export default function ResetPassword() {
     const t = useTranslations();
@@ -38,7 +39,9 @@ export default function ResetPassword() {
             });
 
             if (!result.success) {
-                setServerError(result.error.issues[0].message);
+                setServerError(
+                    translateMessage(t, result.error.issues[0].message),
+                );
                 setIsLoading(false);
                 return;
             }
