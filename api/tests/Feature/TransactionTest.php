@@ -113,4 +113,23 @@ class TransactionTest extends TestCase
 
         $this->assertDatabaseMissing('transactions', ['title' => 'Changed']);
     }
+
+    public function test_fake_transactions_in_a_foreign_currency_keep_the_amount_in_eur(): void
+    {
+        $club = Club::factory()->create();
+        $statement = $this->createTransactions($club)->first()->statement;
+
+        $transaction = Transaction::factory()
+            ->inForeignCurrency()
+            ->create(['amount' => -10, 'statement_id' => $statement->getKey()])
+            ->fresh();
+
+        $this->assertSame('EUR', $transaction->currency);
+        $this->assertSame(-10.0, $transaction->amount);
+        $this->assertSame('DKK', $transaction->original_currency);
+        $this->assertSame(-74.5, $transaction->original_amount);
+        $this->assertSame(7.45, $transaction->exchange_rate);
+
+        $this->assertNull(Transaction::factory()->create(['statement_id' => $statement->getKey()])->fresh()->original_currency);
+    }
 }

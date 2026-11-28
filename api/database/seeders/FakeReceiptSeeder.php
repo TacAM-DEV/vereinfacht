@@ -51,6 +51,7 @@ class FakeReceiptSeeder extends Seeder
                 ]);
 
             Transaction::factory()
+                ->inForeignCurrency(20)
                 ->create([
                     'amount' => $receipt->amount,
                     'receipt_id' => $receipt->id,
@@ -76,6 +77,7 @@ class FakeReceiptSeeder extends Seeder
                 ]);
 
             Transaction::factory()
+                ->inForeignCurrency(20)
                 ->create([
                     'amount' => $receipt->amount,
                     'receipt_id' => $receipt->id,

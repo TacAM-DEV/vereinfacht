@@ -32,6 +32,7 @@ class FakeStatementSeeder extends Seeder
 
         $individualStatements->each(function ($statement) {
             Transaction::factory()
+                ->inForeignCurrency(20)
                 ->create([
                     'booked_at' => $statement->date,
                     'valued_at' => $statement->date,
@@ -56,6 +57,7 @@ class FakeStatementSeeder extends Seeder
 
         $collectiveStatements->each(function ($statement) use ($income) {
             Transaction::factory()
+                ->inForeignCurrency(20)
                 ->count(rand(2, 35))
                 ->create([
                     'title' => $income ? 'Sammellastschrift' : 'Sammelüberweisung',
