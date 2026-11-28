@@ -9,7 +9,7 @@ This project still being actively developed and is in an early-adoption phase. I
 ## Table of Contents
 
 1. [Structure](#structure)
-2. [Installation](#installation)
+2. [Installation](#installation) (hosting on a server: [`docs/hosting.md`](docs/hosting.md))
 3. [Development](#swagger-api-docs)
 4. [Development -> API](#api)
 5. [Development -> API -> Swagger API docs](#swagger-api-docs)
@@ -57,7 +57,7 @@ Without an option it asks which setup you want. You can also pass it directly:
 | `./setup.sh --production`  | additionally the production build of the frontend on http://localhost:3003 |
 
 > [!NOTE]
-> Both modes are meant for local use only. The database is seeded with fake data and default passwords, this is not a server deployment.
+> Both modes are meant for local use only. The database is seeded with fake data and default passwords, this is not a server deployment. To run vereinfacht on a server, see [Hosting on a server](docs/hosting.md).
 
 Afterwards start the frontend dev server:
 

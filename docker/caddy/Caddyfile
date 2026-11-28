@@ -1,0 +1,12 @@
+# Reverse proxy for docker-compose.prod.yml. Caddy gets and renews the TLS
+# certificates for both domains automatically (Let's Encrypt), see docs/hosting.md.
+
+{$WEB_HOST} {
+	encode zstd gzip
+	reverse_proxy web_application:3000
+}
+
+{$API_HOST} {
+	encode zstd gzip
+	reverse_proxy api:80
+}

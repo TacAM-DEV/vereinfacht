@@ -27,6 +27,24 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, ResetPassword::class);
     }
 
+    public function test_reset_link_points_to_the_configured_web_application(): void
+    {
+        // read via config(): env() is empty under php-fpm once the config is cached
+        config(['app.web_application_url' => 'https://verein.example.org']);
+        Notification::fake();
+
+        $user = User::factory()->create();
+
+        $this->post('/api/v1/users/forgot-password', ['email' => $user->email])->assertStatus(200);
+
+        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
+            return str_starts_with(
+                $notification->toMail($user)->actionUrl,
+                'https://verein.example.org/'.app()->getLocale().'/admin/auth/reset-password?token=',
+            );
+        });
+    }
+
     public function test_forgot_password_with_non_existing_email_returns_generic_error(): void
     {
         $response = $this

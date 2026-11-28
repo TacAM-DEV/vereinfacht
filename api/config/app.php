@@ -60,6 +60,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Web Application URL
+    |--------------------------------------------------------------------------
+    |
+    | URL of the Next.js web frontend (club management, application forms),
+    | used for links in mails and API responses. Read it with config(), not
+    | env(): php-fpm does not pass the container environment to PHP, so env()
+    | falls back to its default once the configuration is cached.
+    |
+    */
+
+    'web_application_url' => rtrim(env('WEB_APPLICATION_URL', 'http://localhost:3000'), '/'),
+
+    'club_admin_login_path' => env('CLUB_ADMIN_LOGIN_PATH', '/admin/auth/login'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |
