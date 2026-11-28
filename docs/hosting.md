@@ -87,7 +87,7 @@ Everything is configured in one `.env` file next to `docker-compose.prod.yml`.
 
 5. **Log in**
 
-    - Admin panel: `https://api.verein.example.org` with the super admin. Here you create more clubs and the users of a club. A user with the role *club admin* gets a welcome mail.
+    - Admin panel: `https://api.verein.example.org` with the super admin. Here you create more clubs and the users of a club (send a user with the role *club admin* the welcome mail from the users list), and the support buttons on the dashboard of the club management (*Dashboard links*: e.g. your support email or phone number).
     - Club management: `https://verein.example.org` with a club admin user.
     - Application form of a club: `https://verein.example.org/de/<club-slug>/apply`
 

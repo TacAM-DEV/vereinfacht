@@ -116,9 +116,6 @@ services:
       API_PATH: /api/v1
       API_BEARER_TOKEN: ${API_BEARER_TOKEN:-}
       ADMIN_LOGIN_PATHNAME: /admin/auth/login
-      SUPPORT_EMAIL_ADDRESS: ${SUPPORT_EMAIL_ADDRESS:-${MAIL_FROM_ADDRESS}}
-      SUPPORT_PHONE_NUMBER: ${SUPPORT_PHONE_NUMBER:-}
-      SIGNAL_INVITE_URL: ${SIGNAL_INVITE_URL:-}
 
   # Reverse proxy with automatic HTTPS for both domains (docker/caddy/Caddyfile).
   caddy:
