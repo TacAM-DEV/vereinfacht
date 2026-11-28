@@ -16,7 +16,7 @@ describe("User Management", () => {
                 roles: ["admin"],
             };
 
-            cy.get('[data-cy="create-button"]').click();
+            cy.get('[data-cy="create-button"]').filter(":visible").first().click();
             cy.get('[data-cy="user-name-input"]').type(userData.name);
             cy.get('[data-cy="user-email-input"]').type(userData.email);
             cy.get('[data-cy="user-password-input"]').type(userData.password);
@@ -30,7 +30,8 @@ describe("User Management", () => {
                     .click();
             });
 
-            cy.get('[data-cy="submit-button"]').click();
+            // "save" (create forms also have "save and create another")
+            cy.get('[data-cy="submit-button"]').last().click();
             cy.url().should("include", "/admin/users");
 
             cy.get('[data-cy="success-toast"]').should("be.visible");
@@ -40,10 +41,15 @@ describe("User Management", () => {
     describe("Edit User", () => {
         it("can edit an existing user's details", () => {
             const newUserName = faker.person.fullName();
-            cy.get('[data-cy^="edit-"][data-cy$="-button"]').first().click();
+            // the table renders every row twice (mobile card and desktop row)
+            cy.get('[data-cy^="edit-"][data-cy$="-button"]')
+                .filter(":visible")
+                .first()
+                .click();
 
             cy.get('[data-cy="user-name-input"]').clear().type(newUserName);
-            cy.get('[data-cy="submit-button"]').click();
+            // "save" (create forms also have "save and create another")
+            cy.get('[data-cy="submit-button"]').last().click();
 
             cy.url().should("include", "/admin/users");
             cy.get('[data-cy="success-toast"]').should("be.visible");
