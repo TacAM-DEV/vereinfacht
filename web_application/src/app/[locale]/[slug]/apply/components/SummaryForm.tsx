@@ -21,6 +21,7 @@ import TextAreaInput from '@/app/components/Input/TextAreaInput';
 import CostSummary from './CostSummary/CostSummary';
 import ValidationErrors from './ValidationErrors';
 import { ApplicationValidationError } from '@/types/application';
+import { TextLink } from '@/app/components/TextLink';
 
 interface SummaryFormProps {
     club: Club;
@@ -227,31 +228,28 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                         >
                             {t.rich('application.summary.checkbox.club_terms', {
                                 constitutionLink: (chunks) => (
-                                    <a
+                                    <TextLink
                                         href={club.constitutionUrl}
-                                        className="hover:text-primary-500 underline"
                                         target="_blank"
                                     >
                                         {chunks}
-                                    </a>
+                                    </TextLink>
                                 ),
                                 contributionLink: (chunks) => (
-                                    <a
+                                    <TextLink
                                         href={club.contributionStatementUrl}
-                                        className="hover:text-primary-500 underline"
                                         target="_blank"
                                     >
                                         {chunks}
-                                    </a>
+                                    </TextLink>
                                 ),
                                 privacyLink: (chunks) => (
-                                    <a
+                                    <TextLink
                                         href={club.privacyStatementUrl}
-                                        className="hover:text-primary-500 underline"
                                         target="_blank"
                                     >
                                         {chunks}
-                                    </a>
+                                    </TextLink>
                                 ),
                             })}
                         </Checkbox>

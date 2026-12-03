@@ -267,7 +267,7 @@ return [
     ],
     'custom' => [
         'roles' => [
-            'super_admin' => 'Nur Super Admins können die Rolle Super Admin vergeben.',
+            'super_admin' => 'Die Rolle Super Admin kann hier nicht vergeben werden.',
         ],
         'membership' => [
             'maximum_members_reached' => 'Diese Mitgliedschaft hat die maximale Anzahl an Mitgliedern bereits erreicht.',
