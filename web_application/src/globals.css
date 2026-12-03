@@ -322,6 +322,9 @@
 .dark .shadow-buttonSecondary {
     --tw-shadow: 0 4px 15px 0 rgba(0, 0, 0, 0.3);
 }
+.dark .shadow-dropdown {
+    --tw-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.45);
+}
 .dark .shadow-buttonSecondaryDisabled,
 .dark .disabled\:shadow-buttonSecondaryDisabled:disabled {
     --tw-shadow:
