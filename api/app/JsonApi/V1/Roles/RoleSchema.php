@@ -12,6 +12,9 @@ use LaravelJsonApi\Eloquent\Filters\WhereIdIn;
 use LaravelJsonApi\Eloquent\Contracts\Paginator;
 use LaravelJsonApi\Eloquent\Fields\Relations\HasMany;
 use App\JsonApi\V1\PagePagination;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 
 class RoleSchema extends Schema
 {
@@ -51,5 +54,19 @@ class RoleSchema extends Schema
     public function pagination(): ?Paginator
     {
         return PagePagination::make();
+    }
+
+    /**
+     * Only super admins may see (and therefore assign) the super admin role.
+     */
+    public function indexQuery(?Request $request, Builder $query): Builder
+    {
+        $user = $request?->user();
+
+        if ($user instanceof User && $user->isSuperAdmin()) {
+            return $query;
+        }
+
+        return $query->where('name', '!=', 'super admin');
     }
 }

@@ -6,6 +6,7 @@ use Tests\TestCase;
 use App\Models\Club;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Spatie\Permission\Models\Role;
 
 class UserTest extends TestCase
 {
@@ -227,5 +228,115 @@ class UserTest extends TestCase
                     ]
                 ]
             ]);
+    }
+
+    private function superAdminRoleId(): string
+    {
+        return (string) Role::findByName('super admin')->getKey();
+    }
+
+    private function createSuperAdmin(Club $club): User
+    {
+        setPermissionsTeamId($club);
+        $superAdmin = User::factory()->create();
+        $superAdmin->assignRole('super admin');
+
+        return $superAdmin;
+    }
+
+    public function test_club_admin_cannot_create_user_with_super_admin_role(): void
+    {
+        [$club, $user] = $this->setupClubAndAdmin();
+        $requestData = $this->createUserRequestData($club);
+        $requestData['data']['relationships']['roles']['data'] = [
+            ['type' => 'roles', 'id' => $this->superAdminRoleId()],
+        ];
+
+        $response = $this
+            ->actingAs($user)
+            ->jsonApi()
+            ->expects('users')
+            ->withData($requestData['data'])
+            ->post('/api/v1/users');
+
+        $response->assertStatus(422);
+        $this->assertDatabaseMissing('users', ['email' => 'john.doe@example.com']);
+    }
+
+    public function test_club_admin_cannot_give_existing_user_super_admin_role(): void
+    {
+        [$club, $user] = $this->setupClubAndAdmin();
+        $member = User::factory()->create();
+        $member->assignRole('club treasurer');
+
+        $response = $this
+            ->actingAs($user)
+            ->jsonApi()
+            ->expects('users')
+            ->withData([
+                'type' => 'users',
+                'id' => (string) $member->getKey(),
+                'attributes' => [
+                    'name' => $member->name,
+                    'email' => $member->email,
+                    'preferredLocale' => 'de',
+                ],
+                'relationships' => [
+                    'roles' => ['data' => [['type' => 'roles', 'id' => $this->superAdminRoleId()]]],
+                ],
+            ])
+            ->patch('/api/v1/users/' . $member->getKey());
+
+        $response->assertStatus(422);
+        $this->assertFalse($member->fresh()->isSuperAdmin());
+    }
+
+    public function test_club_admin_cannot_update_or_delete_super_admin(): void
+    {
+        [$club, $user] = $this->setupClubAndAdmin();
+        $superAdmin = $this->createSuperAdmin($club);
+        setPermissionsTeamId($club);
+
+        $this
+            ->actingAs($user)
+            ->jsonApi()
+            ->expects('users')
+            ->withData([
+                'type' => 'users',
+                'id' => (string) $superAdmin->getKey(),
+                'attributes' => [
+                    'name' => $superAdmin->name,
+                    'email' => 'attacker@example.com',
+                    'preferredLocale' => 'de',
+                ],
+                'relationships' => [
+                    'roles' => ['data' => [['type' => 'roles', 'id' => $this->superAdminRoleId()]]],
+                ],
+            ])
+            ->patch('/api/v1/users/' . $superAdmin->getKey())
+            ->assertForbidden();
+
+        $this
+            ->actingAs($user)
+            ->jsonApi()
+            ->delete('/api/v1/users/' . $superAdmin->getKey())
+            ->assertForbidden();
+
+        $this->assertNotEquals('attacker@example.com', $superAdmin->fresh()->email);
+        $this->assertNotNull($superAdmin->fresh());
+    }
+
+    public function test_club_admin_does_not_see_super_admin_role(): void
+    {
+        [, $user] = $this->setupClubAndAdmin();
+
+        $response = $this
+            ->actingAs($user)
+            ->jsonApi()
+            ->expects('roles')
+            ->get('/api/v1/roles');
+
+        $response->assertOk();
+        $this->assertNotContains('super admin', collect($response->json('data'))->pluck('attributes.name')->all());
     }
 }

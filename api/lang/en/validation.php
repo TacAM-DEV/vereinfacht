@@ -265,6 +265,9 @@ return [
         'year' => 'year',
     ],
     'custom' => [
+        'roles' => [
+            'super_admin' => 'Only super admins can assign the super admin role.',
+        ],
         'membership' => [
             'maximum_members_reached' => 'This membership has already reached its maximum number of members.',
         ],
