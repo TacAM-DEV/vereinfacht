@@ -5,8 +5,8 @@ namespace Tests\Feature;
 use Tests\TestCase;
 use App\Models\Club;
 use App\Models\User;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Spatie\Permission\Models\Role;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 class UserTest extends TestCase
 {
@@ -338,5 +338,6 @@ class UserTest extends TestCase
 
         $response->assertOk();
         $this->assertNotContains('super admin', collect($response->json('data'))->pluck('attributes.name')->all());
+        $this->assertContains('club admin', collect($response->json('data'))->pluck('attributes.name')->all());
     }
 }

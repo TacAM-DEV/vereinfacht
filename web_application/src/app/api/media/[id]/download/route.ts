@@ -8,6 +8,11 @@ export async function GET(
     { params }: { params: Promise<{ id: string }> },
 ) {
     const { id } = await params;
+
+    if (!/^\d+$/.test(id)) {
+        return new Response('Not found', { status: 404 });
+    }
+
     const session = await auth();
 
     if (!session?.accessToken) {
@@ -34,6 +39,7 @@ export async function GET(
                 response.headers.get('Content-Type') ??
                 'application/octet-stream',
             'Cache-Control': 'private, no-store',
+            'X-Content-Type-Options': 'nosniff',
         },
     });
 }

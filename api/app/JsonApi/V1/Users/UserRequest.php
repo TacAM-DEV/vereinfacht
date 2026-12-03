@@ -2,10 +2,9 @@
 
 namespace App\JsonApi\V1\Users;
 
-use App\Models\User;
 use Closure;
-use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Role;
+use Illuminate\Validation\Rule;
 use LaravelJsonApi\Validation\Rule as JsonApiRule;
 use LaravelJsonApi\Laravel\Http\Requests\ResourceRequest;
 
@@ -35,25 +34,23 @@ class UserRequest extends ResourceRequest
             ],
             'preferredLocale' => ['required', 'string', 'max:2', 'in:en,de'],
             'club' => [$this->isCreating() ? 'required' : 'nullable', JsonApiRule::toOne()],
-            'roles' => ['required', JsonApiRule::toMany(), $this->superAdminRoleRule()],
+            'roles' => ['required', JsonApiRule::toMany(), $this->superAdminRoleIsNotAssigned()],
         ];
     }
 
     /**
-     * Only super admins may assign the super admin role.
+     * The super admin role may never be attached to a user via the API.
      */
-    private function superAdminRoleRule(): Closure
+    private function superAdminRoleIsNotAssigned(): Closure
     {
-        return function (string $attribute, mixed $value, Closure $fail): void {
-            $user = $this->user();
-
-            if ($user instanceof User && $user->isSuperAdmin()) {
-                return;
-            }
-
+        return function (string $attribute, mixed $value, Closure $fail) {
             $roleIds = collect($value)->pluck('id')->filter()->all();
 
-            if (Role::whereIn('id', $roleIds)->where('name', 'super admin')->exists()) {
+            $hasSuperAdmin = Role::whereIn('id', $roleIds)
+                ->where('name', 'super admin')
+                ->exists();
+
+            if ($hasSuperAdmin) {
                 $fail(__('validation.custom.roles.super_admin'));
             }
         };

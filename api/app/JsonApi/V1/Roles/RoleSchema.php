@@ -2,6 +2,8 @@
 
 namespace App\JsonApi\V1\Roles;
 
+use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Builder;
 use Spatie\Permission\Models\Role;
 use LaravelJsonApi\Eloquent\Schema;
 use App\JsonApi\Filters\QueryFilter;
@@ -12,9 +14,6 @@ use LaravelJsonApi\Eloquent\Filters\WhereIdIn;
 use LaravelJsonApi\Eloquent\Contracts\Paginator;
 use LaravelJsonApi\Eloquent\Fields\Relations\HasMany;
 use App\JsonApi\V1\PagePagination;
-use App\Models\User;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
 
 class RoleSchema extends Schema
 {
@@ -57,16 +56,10 @@ class RoleSchema extends Schema
     }
 
     /**
-     * Only super admins may see (and therefore assign) the super admin role.
+     * The super admin role is never exposed via the API.
      */
     public function indexQuery(?Request $request, Builder $query): Builder
     {
-        $user = $request?->user();
-
-        if ($user instanceof User && $user->isSuperAdmin()) {
-            return $query;
-        }
-
         return $query->where('name', '!=', 'super admin');
     }
 }
