@@ -106,14 +106,15 @@ class DivisionMembershipTypeTest extends TestCase
             ])
             ->patch("/api/v1/division-membership-types/{$otherDivisionMembershipType->getKey()}");
 
-        $response->assertForbidden();
+        // The club scope hides resources of other clubs completely (see TenantIsolationTest).
+        $response->assertNotFound();
 
         $response = $this
             ->actingAs($admin)
             ->jsonApi()
             ->delete("/api/v1/division-membership-types/{$otherDivisionMembershipType->getKey()}");
 
-        $response->assertForbidden();
+        $response->assertNotFound();
         $this->assertSame(10.0, $otherDivisionMembershipType->fresh()?->monthly_fee);
     }
 }

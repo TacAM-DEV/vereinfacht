@@ -2,14 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Console\Commands\WebToken;
 use App\Models\Club;
 use App\Models\TaxAccountChart;
 use App\Models\User;
 use Filament\Facades\Filament;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
-use Laravel\Sanctum\PersonalAccessToken;
 use Tests\TestCase;
 
 class InstallCommandTest extends TestCase
@@ -31,7 +28,7 @@ class InstallCommandTest extends TestCase
             ->expectsQuestion('Repeat the password', $confirmation);
     }
 
-    public function test_install_creates_super_admin_club_and_web_token(): void
+    public function test_install_creates_super_admin_and_club(): void
     {
         $this->install()->assertSuccessful();
 
@@ -46,31 +43,18 @@ class InstallCommandTest extends TestCase
         $this->assertSame('SKR 03', TaxAccountChart::first()->title);
         $this->assertSame(TaxAccountChart::first()->id, $club->tax_account_chart_id);
 
-        // super admin in the first club, so the admin panel opens
-        setPermissionsTeamId($club);
-        $this->assertTrue($user->fresh()->isSuperAdmin());
+        // global super admin, so the admin panel opens
+        $user = $user->fresh();
+        $this->assertTrue($user->isSuperAdmin());
         $this->assertTrue($user->canAccessPanel(Filament::getPanel('admin')));
         $this->assertTrue($user->canAccessTenant($club));
 
-        $this->assertSame(1, $user->tokens()->where('name', WebToken::TOKEN_NAME)->count());
-    }
+        // club admin of the first club, so the club management login works too
+        $this->assertSame($club->id, $user->getDefaultClub()?->id);
+        $this->assertTrue($user->managedClubs()->contains('id', $club->id));
 
-    public function test_web_token_replaces_the_token_and_authenticates_against_the_api(): void
-    {
-        $this->install()->assertSuccessful();
-        $oldTokenId = PersonalAccessToken::sole()->id;
-
-        $this->assertSame(0, Artisan::call('app:web-token'));
-        $plainTextToken = trim(Artisan::output());
-
-        $newToken = PersonalAccessToken::where('name', WebToken::TOKEN_NAME)->sole();
-        $this->assertNotSame($oldTokenId, $newToken->id, 'the previous token is revoked');
-
-        $this->withToken($plainTextToken)
-            ->jsonApi()
-            ->get('/api/v1/clubs')
-            ->assertOk()
-            ->assertJsonPath('data.0.attributes.title', 'TSV Example');
+        // the web frontend needs no API token any more
+        $this->assertSame(0, $user->tokens()->count());
     }
 
     public function test_install_refuses_to_run_twice(): void
@@ -96,12 +80,5 @@ class InstallCommandTest extends TestCase
         $this->install(['--email' => 'not-an-email'])->assertFailed();
 
         $this->assertSame(0, User::count());
-    }
-
-    public function test_web_token_fails_without_super_admin(): void
-    {
-        User::factory()->create();
-
-        $this->artisan('app:web-token')->assertFailed();
     }
 }

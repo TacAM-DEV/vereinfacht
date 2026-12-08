@@ -69,5 +69,9 @@
         "@typescript-eslint/typescript-estree": {
             "minimatch": "^11.0.4"
         }
+    },
+    "allowScripts": {
+        "@parcel/watcher": false,
+        "@swc/core": false
     }
 }

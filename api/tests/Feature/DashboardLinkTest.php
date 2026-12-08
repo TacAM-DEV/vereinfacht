@@ -85,10 +85,9 @@ class DashboardLinkTest extends TestCase
     public function test_only_super_admins_can_open_the_links_in_the_admin_console(): void
     {
         $club = Club::factory()->create();
-        $superAdmin = User::factory()->create();
+        $superAdmin = $this->makeSuperAdmin(User::factory()->create());
         $clubAdmin = User::factory()->create();
         setPermissionsTeamId($club);
-        $superAdmin->assignRole('super admin');
         $clubAdmin->assignRole('club admin');
 
         $this->actingAs($superAdmin)->get("/admin/{$club->id}/dashboard-links")->assertOk();

@@ -29,7 +29,7 @@ if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
     done
     echo "DB is ready"
     sleep 1
-    php /var/www/html/artisan migrate --force
+    php /var/www/html/artisan migrate --force --isolated
 fi
 
 # This script runs as root, so the caches created above (and files created on a

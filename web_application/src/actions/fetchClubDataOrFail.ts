@@ -1,6 +1,6 @@
 'use server';
 
-import { ClubApi } from '@/services/club-api';
+import { clubApi } from '@/services/club-api';
 import { JsonApiClub } from '@/types/jsonapi-models';
 import { Club } from '@/types/models';
 import { deserialize } from 'jsonapi-fractal';
@@ -10,10 +10,12 @@ export async function fetchClubDataOrFail(
     slug: string,
     lang: string,
 ): Promise<Club> {
-    // one instance per call: the locale must not be shared between requests
-    const clubApi = new ClubApi();
-    clubApi.setLocale(lang);
-    const response = await clubApi.findClubBySlug<JsonApiClub>(slug);
+    const response = await clubApi.findClubBySlug<JsonApiClub>(slug, lang);
+
+    if (!response) {
+        notFound();
+    }
+
     const clubs = deserialize<Club>(response);
 
     if (!clubs || !Array.isArray(clubs) || clubs.length <= 0) {

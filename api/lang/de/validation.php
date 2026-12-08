@@ -266,9 +266,6 @@ return [
         'year' => 'Jahr',
     ],
     'custom' => [
-        'roles' => [
-            'super_admin' => 'Die Rolle Super Admin kann hier nicht vergeben werden.',
-        ],
         'membership' => [
             'maximum_members_reached' => 'Diese Mitgliedschaft hat die maximale Anzahl an Mitgliedern bereits erreicht.',
         ],

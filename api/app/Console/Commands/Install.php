@@ -17,9 +17,9 @@ use function Laravel\Prompts\text;
 /**
  * First setup of a new (production) instance, see docs/hosting.md.
  *
- * A fresh database has no users and no clubs. The super admin role is given per
- * club (see User::isSuperAdmin()), so the first super admin needs a first club
- * to be able to open the admin panel.
+ * A fresh database has no users and no clubs. Super admins are global (the
+ * users.is_super_admin flag); the first one also becomes club admin of the first
+ * club, so they can log in to the club management of the web frontend as well.
  */
 class Install extends Command
 {
@@ -33,13 +33,12 @@ class Install extends Command
                             {--city= : City of the first club}
                             {--country=Germany : Country of the first club}';
 
-    protected $description = 'Set up a new instance: reference data, first super admin, first club and the API token for the web frontend';
+    protected $description = 'Set up a new instance: reference data, first super admin and first club';
 
     public function handle(): int
     {
         if ($this->superAdminExists()) {
             $this->error('This instance is already installed (a super admin exists).');
-            $this->line('To create a new API token for the web frontend run: php artisan app:web-token');
 
             return self::FAILURE;
         }
@@ -88,7 +87,7 @@ class Install extends Command
             return self::FAILURE;
         }
 
-        $token = DB::transaction(function () use ($admin, $club) {
+        DB::transaction(function () use ($admin, $club) {
             $this->seedReferenceData();
 
             $user = User::create([
@@ -97,31 +96,24 @@ class Install extends Command
                 'password' => $admin['password'],
                 'preferred_locale' => 'de',
             ]);
-            $user->forceFill(['email_verified_at' => now()])->save();
+            // The flag is not mass assignable on purpose.
+            $user->forceFill(['email_verified_at' => now(), 'is_super_admin' => true])->save();
 
             $firstClub = Club::create($club);
 
             setPermissionsTeamId($firstClub);
-            $user->assignRole('super admin');
+            $user->assignRole('club admin');
             setPermissionsTeamId(null);
-
-            return $user->createToken(WebToken::TOKEN_NAME)->plainTextToken;
         });
 
         $this->info('Installed. Admin panel login: '.config('app.url').' with '.$admin['email']);
-        $this->newLine();
-        $this->line('API token for the web frontend (shown only once):');
-        $this->line($token);
-        $this->newLine();
-        $this->line('Put it into API_BEARER_TOKEN in .env and restart the web frontend:');
-        $this->line('docker compose up -d web_application');
 
         return self::SUCCESS;
     }
 
     private function superAdminExists(): bool
     {
-        return User::whereHas('roles', fn ($query) => $query->where('name', 'super admin'))->exists();
+        return User::where('is_super_admin', true)->exists();
     }
 
     /**

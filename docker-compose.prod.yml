@@ -66,6 +66,7 @@ x-api: &api
     MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:?Set MAIL_FROM_ADDRESS in .env}
     MAIL_FROM_NAME: ${MAIL_FROM_NAME:-vereinfacht}
     OH_DEAR_HEALTH_CHECK_SECRET: ${OH_DEAR_HEALTH_CHECK_SECRET:-}
+    PUBLIC_API_KEY: ${PUBLIC_API_KEY:-}
 
 services:
   database:
@@ -114,7 +115,7 @@ services:
       # server side requests go to the api container directly, not through the proxy
       API_DOMAIN: http://api
       API_PATH: /api/v1
-      API_BEARER_TOKEN: ${API_BEARER_TOKEN:-}
+      PUBLIC_API_KEY: ${PUBLIC_API_KEY:-}
       ADMIN_LOGIN_PATHNAME: /admin/auth/login
 
   # Reverse proxy with automatic HTTPS for both domains (docker/caddy/Caddyfile).

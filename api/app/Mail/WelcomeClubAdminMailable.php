@@ -23,7 +23,7 @@ class WelcomeClubAdminMailable extends Mailable implements ShouldQueue
      */
     public function __construct()
     {
-        $this->url = config('app.web_application_url').config('app.club_admin_login_path');
+        $this->url = config('app.web_application_url') . config('app.club_admin_login_path');
         $this->supportEmail = config('mail.from.address');
     }
 

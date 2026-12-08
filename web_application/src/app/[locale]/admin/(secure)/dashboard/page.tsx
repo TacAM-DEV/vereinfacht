@@ -5,6 +5,7 @@ import { redirect, unstable_rethrow } from 'next/navigation';
 import { getLocale } from 'next-intl/server';
 import { AdminApi, DashboardLinkResource } from '@/services/admin-api';
 import CardDashboardLink from '../components/CardDashboardLink';
+import { getApplyUrl } from '@/utils/apply-url';
 import CardVisitApplyForm from '../components/CardVisitApplyForm';
 import CardVisitClubWebsite from '../components/CardVisitClubWebsite';
 
@@ -47,12 +48,16 @@ export default async function DashboardPage() {
         return <Loading />;
     }
 
+    // Built by the web application itself, so it matches the current environment
+    // (e.g. http://localhost:3000 in development).
+    const applyUrl = club.slug
+        ? await getApplyUrl(club.slug, await getLocale())
+        : null;
+
     return (
         <div className="col-span-2 flex flex-col gap-4">
             <div className="grid w-full auto-rows-[12rem] gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                {club?.applyUrl != null && (
-                    <CardVisitApplyForm url={club?.applyUrl} />
-                )}
+                {applyUrl != null && <CardVisitApplyForm url={applyUrl} />}
                 {club?.websiteUrl != null && (
                     <CardVisitClubWebsite
                         url={club.websiteUrl}
