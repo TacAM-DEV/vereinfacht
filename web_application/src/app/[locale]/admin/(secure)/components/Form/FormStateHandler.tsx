@@ -67,16 +67,23 @@ export default function FormStateHandler({
         }
 
         if (state.errors != null) {
+            const errorMessage = t(
+                `${
+                    customNotificationTranslationKey ??
+                    `notification.resource.${type}`
+                }.error`,
+                // @ts-expect-error: state object structure unknown, but spreading it for translation parameters is intended
+                translationKey ? translationParams : { ...state },
+            );
+            // an error without a field (e.g. why the API refused to delete
+            // something) is shown below the message
+            const generalError = state.errors.general?.[0];
+
             toast({
                 variant: 'error',
-                description: t(
-                    `${
-                        customNotificationTranslationKey ??
-                        `notification.resource.${type}`
-                    }.error`,
-                    // @ts-expect-error: state object structure unknown, but spreading it for translation parameters is intended
-                    translationKey ? translationParams : { ...state },
-                ),
+                ...(generalError
+                    ? { title: errorMessage, description: generalError }
+                    : { description: errorMessage }),
             });
         }
     }, [state]);

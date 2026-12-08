@@ -5,6 +5,7 @@ namespace App\JsonApi\V1\Members;
 use App\Enums\GenderOptionEnum;
 use App\Enums\MemberStatusEnum;
 use App\Models\Club;
+use App\Models\Member;
 use App\Models\Membership;
 use App\Rules\ClaimableMedia;
 use App\Rules\MembershipHasCapacityRule;
@@ -61,6 +62,35 @@ class MemberRequest extends ResourceRequest
                 Rule::in($possibleDivisions),
             ],
             'media' => [JsonApiRule::toMany(), new ClaimableMedia($this->model())],
+        ];
+    }
+
+    /**
+     * Extra data to validate a delete request against.
+     */
+    public function metaForDelete(Member $member): array
+    {
+        return [
+            'ownsMemberships' => $member->ownedMemberships()->exists(),
+        ];
+    }
+
+    /**
+     * Get the validation rules for deleting the resource. The owner of a
+     * membership cannot be deleted, as the membership would point to a
+     * member that no longer exists.
+     */
+    public function deleteRules(): array
+    {
+        return [
+            'meta.ownsMemberships' => 'declined',
+        ];
+    }
+
+    public function deleteMessages(): array
+    {
+        return [
+            'meta.ownsMemberships.declined' => __('member.delete_owner_error'),
         ];
     }
 }
