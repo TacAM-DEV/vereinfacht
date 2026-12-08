@@ -58,6 +58,9 @@ export default function SummaryForm({ club }: SummaryFormProps) {
         switch (error.field) {
             case 'membershipType':
                 return 0;
+            // the number of persons does not fit the membership type
+            case 'members':
+                return personsTab;
             // shown on this summary step
             case 'notes':
             case 'voluntaryContribution':
@@ -66,6 +69,8 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                 return billingTab;
         }
     }
+    // Spam protection: hidden from humans, but filled in by bots.
+    const [honeypot, setHoneypot] = useState('');
 
     const membershipType = application.membership.membershipType;
     const membership = application.membership;
@@ -90,7 +95,7 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                 pathname.replace('apply', 'create-membership'),
                 {
                     method: 'POST',
-                    body: JSON.stringify({ application, clubId: club.id }),
+                    body: JSON.stringify({ application, honeypot }),
                 },
             );
             setIsLoading(false);
@@ -117,6 +122,21 @@ export default function SummaryForm({ club }: SummaryFormProps) {
     return (
         <>
             <form onSubmit={handleSubmit}>
+                <div
+                    aria-hidden="true"
+                    className="absolute -left-[9999px] h-px w-px overflow-hidden"
+                >
+                    <label htmlFor="website">Website</label>
+                    <input
+                        id="website"
+                        name="website"
+                        type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={honeypot}
+                        onChange={(event) => setHoneypot(event.target.value)}
+                    />
+                </div>
                 <div className="mx-auto max-w-4xl px-6">
                     <FormIntro headline={t('application.headline_summary')} />
                     <div className="mb-8 md:flex md:gap-x-12">

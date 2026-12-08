@@ -25,7 +25,9 @@ class ClubPermission
         if (!empty($authenticable)) {
             $clubId = $this->getCurrentPermissionsClubId($authenticable, $request);
 
-            if (!$clubId) {
+            // Super admins are global and may use the API without belonging to a club
+            // (e.g. the e2e suite's API token). ClubScope does not restrict them.
+            if (!$clubId && !$this->isSuperAdmin($authenticable)) {
                 return abort(403);
             }
 
@@ -33,6 +35,11 @@ class ClubPermission
         }
 
         return $next($request);
+    }
+
+    protected function isSuperAdmin(Authenticatable $authenticatable): bool
+    {
+        return $authenticatable instanceof User && $authenticatable->isSuperAdmin();
     }
 
     protected function getCurrentPermissionsClubId(Authenticatable $authenticatable, Request $request): ?int

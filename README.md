@@ -47,7 +47,7 @@ cd vereinfacht
 ./setup.sh
 ```
 
-The script builds and starts the containers, installs the dependencies, sets up the env files, migrates and seeds the database and creates the API token for the web frontend and the e2e tests. Running it again resets the database and creates a new token.
+The script builds and starts the containers, installs the dependencies, sets up the env files, migrates and seeds the database and creates the API token for the e2e tests. Running it again resets the database and creates a new token.
 
 Without an option it asks which setup you want. You can also pass it directly:
 
@@ -107,13 +107,19 @@ npm ci
 npm run build
 ```
 
-Afterwards create a token for the default super admin user:
+The seeded user `hello@vereinfacht.digital` is a super admin. Super admins are global and not bound to a club: they are marked by the `users.is_super_admin` flag (not by a role) and can access the admin panel and every club. The flag can only be set in the admin panel (users > "Super admin") or directly in the database, never via the API.
+
+The web application does **not** need an API token: the public membership application uses the `/api/v1/public/...` endpoints.
+
+These public endpoints are open by default. To restrict them, set the same random value as `PUBLIC_API_KEY` in the API's `.env` and in `/web_application/.env.local` (e.g. `openssl rand -hex 32`). The web application then sends it as the `X-Public-Api-Key` header. Clubs that build their own application forms or tools can still use these endpoints for their own club with their API token (a club token or a token of one of the club's users) instead of the key. Submissions with a filled `honeypot` field are accepted with `202` but silently discarded.
+
+Only the end-to-end tests need an API token of a super admin user. `./setup.sh` creates it; to create one by hand:
 
 ```sh
 php artisan dev:token
 ```
 
-Copy the printed token into `API_BEARER_TOKEN` in `/web_application/.env.local` (see [web frontend](#web-frontend) setup below) and into `/e2e/cypress.env.json` as `{"apiBearerToken": "<token>"}`. If for any reason this token should change, remember to change it in those places as well.
+Copy the printed token into `/e2e/cypress.env.json` as `{"apiBearerToken": "<token>"}`. If for any reason this token should change, remember to change it there as well.
 
 You may now visit the login for the admin panel at [http://localhost:3001](http://localhost:3001) and use the seeded credentials for the super admin user:
 
@@ -174,7 +180,7 @@ cp .env.local.example .env.local
 npm ci
 ```
 
-Paste the API token mentioned in the previous API setup steps into the .env.local.
+No API token is required for the web application.
 
 > [!WARNING]
 > When running on production you should generate a new NextAuth secret (follow these steps: https://next-auth.js.org/configuration/options#secret).

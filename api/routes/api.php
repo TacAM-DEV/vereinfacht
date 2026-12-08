@@ -5,9 +5,11 @@ use App\Http\Controllers\StatementController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\ExportTableController;
 use App\Http\Controllers\ManagedClubsController;
+use App\Http\Middleware\RestrictPublicApi;
 use App\Http\Middleware\ChangeLocaleFromHeader;
 use App\Http\Middleware\UsePreferredLocale;
 use App\Http\Controllers\Api\V1\MediaController;
+use App\Http\Controllers\Api\V1\PublicClubController;
 use LaravelJsonApi\Laravel\Facades\JsonApiRoute;
 use LaravelJsonApi\Laravel\Routing\ActionRegistrar;
 use App\Http\Controllers\Api\V1\MembershipController;
@@ -37,6 +39,13 @@ Route::middleware(['auth:sanctum', UsePreferredLocale::class, ChangeLocaleFromHe
         Route::post('import/statements', [StatementController::class, 'import']);
         Route::post('export/financial-statement', [FinancialStatementController::class, 'export']);
         Route::post('export/table', [ExportTableController::class, 'export']);
+    });
+
+Route::middleware([ChangeLocaleFromHeader::class, RestrictPublicApi::class])
+    ->prefix('v1/public')
+    ->group(function () {
+        Route::get('clubs/{slug}', [PublicClubController::class, 'show']);
+        Route::post('clubs/{slug}/membership-applications', [PublicClubController::class, 'apply']);
     });
 
 JsonApiRoute::server('v1')

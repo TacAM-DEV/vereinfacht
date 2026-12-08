@@ -80,15 +80,14 @@ tooling "cd api \
     && npm ci \
     && npm run build"
 
-step "Creating dev API token"
+# Only the e2e tests need an API token, the web frontend uses the public endpoints.
+step "Creating dev API token for the e2e tests"
 TOKEN="$(tooling "cd api && php artisan dev:token" | tail -n1 | tr -d '\r')"
 
 step "Setting up web frontend"
-# Sanctum tokens look like "1|abc...", so "#" is used as sed delimiter.
-# Editing happens inside the container, because the files may be owned by its user.
+# Copying happens inside the container, because the files may be owned by its user.
 tooling "cd web_application \
     && { [ -f .env.local ] || cp .env.local.example .env.local; } \
-    && sed -i 's#^API_BEARER_TOKEN=.*#API_BEARER_TOKEN=${TOKEN}#' .env.local \
     && npm ci"
 
 step "Writing token for e2e tests"
@@ -99,7 +98,7 @@ docker compose restart api
 
 if [ "$MODE" = production ]; then
     # The container reads web_application/.env.local at start (env_file in docker-compose.yml),
-    # so this has to run after the token is written.
+    # so this has to run after it is created.
     step "Building and starting production frontend"
     docker compose up -d --build web_application
 fi

@@ -56,9 +56,10 @@ Everything is configured in one `.env` file next to `docker-compose.prod.yml`.
     echo "base64:$(openssl rand -base64 32)"   # APP_KEY – never change it afterwards
     openssl rand -hex 32                       # DB_PASSWORD
     openssl rand -base64 32                    # NEXTAUTH_SECRET
+    openssl rand -hex 32                       # PUBLIC_API_KEY
     ```
 
-    Leave `API_BEARER_TOKEN` empty for now, it is created in step 4.
+    `PUBLIC_API_KEY` restricts the public endpoints of the membership application form (`/api/v1/public/...`) to the web frontend; without it anyone can call them. The web frontend needs no API token.
 
     `.env` sets `COMPOSE_FILE=docker-compose.prod.yml`, so all `docker compose` commands below use the production setup without `-f`. Keep `.env` private (`chmod 600 .env`), it is not part of git.
 
@@ -71,19 +72,13 @@ Everything is configured in one `.env` file next to `docker-compose.prod.yml`.
 
     The first build takes several minutes. On start the API runs the database migrations.
 
-4. **Create the super admin, the first club and the API token**
+4. **Create the super admin and the first club**
 
     ```sh
     docker compose exec api php artisan app:install
     ```
 
-    The command asks for the super admin (name, email, password with at least 12 characters) and the first club (title, email, address). It also adds the chart of tax accounts (SKR 03). At the end it prints the **API token for the web frontend**. It is shown only once.
-
-    Put the token into `API_BEARER_TOKEN` in `.env` and restart the web frontend:
-
-    ```sh
-    docker compose up -d web_application
-    ```
+    The command asks for the super admin (name, email, password with at least 12 characters) and the first club (title, email, address). It also adds the chart of tax accounts (SKR 03). The super admin is global (admin panel and every club) and also club admin of the first club, so they can log in to the club management too.
 
 5. **Log in**
 
@@ -126,7 +121,7 @@ gunzip -c backup/db-2026-01-01.sql.gz | docker compose exec -T database sh -c 'm
 | --------------------------------------- | ---------------------------------------------------------------- |
 | show logs                               | `docker compose logs -f api web_application caddy`               |
 | Laravel log                             | `docker compose exec api tail -n 100 storage/logs/laravel-$(date +%F).log` |
-| new API token for the web frontend      | `docker compose exec api php artisan app:web-token`, then put it into `.env` and run `docker compose up -d web_application` (the old token stops working at once) |
+| new `PUBLIC_API_KEY`                    | put the new value into `.env` and run `docker compose up -d api scheduler web_application` |
 | stop / start                            | `docker compose down` / `docker compose up -d` (the data stays in the volumes) |
 | shell in the API container              | `docker compose exec api bash`                                   |
 
