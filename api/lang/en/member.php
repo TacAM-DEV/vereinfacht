@@ -18,6 +18,8 @@ return [
     'preferred_locale' => 'Preferred locale',
     'has_consented_media_publication' => 'Consented media publication',
 
+    'delete_owner_error' => 'This member is the owner of a membership and cannot be deleted. Change the owner of the membership first.',
+
     'gender_options' => [
         'none' => 'prefer not to say',
         'male' => 'male',

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Notifications\Notifiable;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -62,6 +63,14 @@ class Member extends Model implements HasLocalePreference, HasMedia
     public function membership(): BelongsTo
     {
         return $this->belongsTo(Membership::class);
+    }
+
+    /**
+     * The memberships this member is the owner (main contact) of.
+     */
+    public function ownedMemberships(): HasMany
+    {
+        return $this->hasMany(Membership::class, 'owner_member_id');
     }
 
     public function divisions(): BelongsToMany
