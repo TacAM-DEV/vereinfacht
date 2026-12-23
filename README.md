@@ -6,6 +6,12 @@
 
 This project still being actively developed and is in an early-adoption phase. It is is also [available as Software as a service](https://vereinfacht.digital/).
 
+| Memberships | Transactions |
+| --- | --- |
+| ![Memberships: a table with holder, type, start, monthly fee and status](docs/images/memberships.webp) | ![Transactions: accounts with their balance and the bookings](docs/images/transactions.webp) |
+
+<sub>The management interface with example data.</sub>
+
 ## Table of Contents
 
 1. [Structure](#structure)
