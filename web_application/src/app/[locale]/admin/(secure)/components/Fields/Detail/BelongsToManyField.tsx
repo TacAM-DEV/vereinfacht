@@ -23,7 +23,7 @@ export default function BelongsToManyField<T>({
                     className="rounded-lg border border-transparent px-3 py-2 md:flex md:flex-col md:gap-4"
                     style={{
                         backgroundImage:
-                            'linear-gradient(white, white), linear-gradient(#F7F9FA, #EBF1F4)',
+                            'linear-gradient(var(--color-white), var(--color-white)), linear-gradient(var(--color-slate-300), var(--color-slate-400))',
                         backgroundOrigin: 'border-box',
                         backgroundClip: 'padding-box, border-box',
                     }}

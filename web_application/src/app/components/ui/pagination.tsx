@@ -217,7 +217,7 @@ function PaginationEllipsis({
                 align="center"
                 side="bottom"
                 sideOffset={4}
-                className="bg-white-solid shadow-dropdown flex max-h-(--available-height) w-max min-w-0 flex-col overflow-hidden rounded-2xl border-none p-0 pr-0.5 ring-0"
+                className="shadow-dropdown flex max-h-(--available-height) w-max min-w-0 flex-col overflow-hidden rounded-2xl border-none bg-white p-0 pr-0.5 ring-0"
             >
                 <div
                     tabIndex={-1}

@@ -12,7 +12,10 @@ export default function ColorField({ value }: Props) {
 
     return (
         <div className="mb-2 flex items-center gap-4">
-            <div className="bg-primary-500 h-8 w-8 rounded-full"></div>
+            <div
+                className="h-8 w-8 rounded-full"
+                style={{ backgroundColor: value.toString() }}
+            ></div>
             <Text>{value}</Text>
         </div>
     );

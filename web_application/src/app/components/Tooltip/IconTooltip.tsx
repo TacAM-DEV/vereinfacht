@@ -35,7 +35,7 @@ export default function IconTooltip({
                 <TooltipContent role="tooltip" id={id}>
                     {content}
                     <TooltipPrimitive.Arrow
-                        fill="white"
+                        fill="var(--color-white)"
                         width={11}
                         height={5}
                     />

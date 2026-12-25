@@ -11,7 +11,7 @@ export const BUTTON_PRESETS = {
     secondary:
         'rounded-none px-4 text-slate-600 hover:text-slate-900 disabled:text-slate-600',
     outline:
-        'px-4 text-blue-500 hover:bg-blue-500 hover:text-white disabled:text-slate-600 border-blue-500 border-2',
+        'px-4 text-blue-500 hover:bg-blue-500 hover:text-white-solid disabled:text-slate-600 border-blue-500 border-2',
 };
 
 export type ButtonPresets = keyof typeof BUTTON_PRESETS;

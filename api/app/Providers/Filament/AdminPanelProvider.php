@@ -36,7 +36,7 @@ class AdminPanelProvider extends PanelProvider
             ->tenant(Club::class)
             ->searchableTenantMenu()
             ->login()
-            ->defaultThemeMode(ThemeMode::Light)
+            ->defaultThemeMode(ThemeMode::System)
             ->brandLogo(fn() => view('filament.admin.logo'))
             ->brandName(__('admin.name') . ' ' . config('app.name'))
             ->colors([

@@ -118,7 +118,7 @@ function Dropdown<Multiple extends boolean = false>({
                 type="button"
                 data-slot="dropdown-trigger"
                 className={cn(
-                    'bg-white-solid border-borderDefault text-textPrimary flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-base transition-colors outline-none',
+                    'border-borderDefault text-textPrimary flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border bg-white px-3 py-2.5 text-base transition-colors outline-none',
                     'ring-borderFocus focus-visible:border-transparent focus-visible:ring-2',
                     'data-placeholder:text-textSecondary',
                     'data-disabled:text-textDisabled data-disabled:cursor-not-allowed',
@@ -149,7 +149,7 @@ function Dropdown<Multiple extends boolean = false>({
 
             <ComboboxContent
                 sideOffset={4}
-                className="group/combobox-content bg-white-solid shadow-dropdown flex max-h-(--available-height) flex-col overflow-hidden rounded-2xl border-none p-0"
+                className="group/combobox-content shadow-dropdown flex max-h-(--available-height) flex-col overflow-hidden rounded-2xl border-none bg-white p-0"
             >
                 <div
                     className={cn(
