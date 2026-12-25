@@ -6,11 +6,11 @@
 
 This project still being actively developed and is in an early-adoption phase. It is is also [available as Software as a service](https://vereinfacht.digital/).
 
-| Memberships | Transactions |
+| Memberships | Statements |
 | --- | --- |
-| ![Memberships: a table with holder, type, start, monthly fee and status](docs/images/memberships.webp) | ![Transactions: accounts with their balance and the bookings](docs/images/transactions.webp) |
+| ![Memberships: a table with holder, type, start, monthly fee and status](docs/images/memberships.webp) | ![Statements: accounts with their balance and a table of statements with type, date and status](docs/images/statements.webp) |
 
-<sub>The management interface with example data.</sub>
+<sub>The management interface in dark mode with example data.</sub>
 
 ## Table of Contents
 
