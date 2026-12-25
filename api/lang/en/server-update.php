@@ -1,0 +1,36 @@
+<?php
+
+return [
+    'title' => 'Server update',
+    'version' => 'Version',
+    'installed' => 'Installed',
+    'latest' => 'Latest',
+    'last_check' => 'Last check',
+    'unknown_version' => 'Unknown (not installed with the update script)',
+    'available' => 'Update available',
+    'up_to_date' => 'Up to date',
+    'not_set_up' => 'Updates from here are not set up',
+    'not_set_up_hint' => 'The update script on the server does not report. Updates are only possible on the server itself.',
+    'guide' => 'Update guide',
+    'changes' => 'What is new',
+    'history' => 'Last updates',
+    'started_on_server' => 'Started on the server',
+    'update_now' => 'Update now',
+    'confirm_heading' => 'Update the server?',
+    'confirm_description' => 'The server makes a backup first and then installs the latest version. This takes several minutes. During the restart the club management and the application forms are briefly unavailable.',
+    'requested' => 'Update requested. It starts within a few minutes.',
+    'running_hint' => 'The page refreshes itself. During the restart it may be unavailable for a moment.',
+    'statuses' => [
+        'pending' => 'Requested',
+        'running' => 'Running',
+        'succeeded' => 'Succeeded',
+        'failed' => 'Failed',
+        'expired' => 'Not started',
+    ],
+    'steps' => [
+        'backup' => 'Backup is being made',
+        'build' => 'New version is being built',
+        'restart' => 'Restarting',
+        'check' => 'Checking',
+    ],
+];

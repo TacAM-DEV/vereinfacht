@@ -40,7 +40,7 @@ Everything is configured in one `.env` file next to `docker-compose.prod.yml`.
 1. **Get the code**
 
     ```sh
-    git clone https://github.com/zGLados/vereinfacht.git
+    git clone https://github.com/TacAM-DEV/vereinfacht.git
     cd vereinfacht
     ```
 
@@ -89,11 +89,43 @@ Everything is configured in one `.env` file next to `docker-compose.prod.yml`.
 ## Updating
 
 ```sh
-git pull
-docker compose up -d --build
+scripts/update.sh
 ```
 
-The API runs new migrations on start. Make a backup before you update (see below).
+The script makes a backup of the database and the uploaded files (`backup/update-*`, the newest 10 are kept), fetches the latest version of `main`, builds the images, restarts the app and checks that it answers. If the build fails, the running app is not touched. If the new version does not start, the previous images are started again.
+
+> **Migrations are not undone:** the API runs new database migrations on start. Going back to the previous images keeps the changed database. Restoring the backup is up to you, because everything entered since then is lost.
+
+The app is briefly unavailable during the restart. The first update with the script also makes the installed version visible in the admin panel.
+
+### Updates from the admin panel
+
+![Server update page: installed and latest version, the list of changes and the button to update](images/server-update.webp)
+
+Super admins find the page *Server update* in the admin panel. It shows the installed version and what is new. To also allow updates from there, run the script every few minutes on the server, as the user who owns the project folder and may use Docker (`crontab -e`):
+
+```
+*/5 * * * * /path/to/vereinfacht/scripts/update.sh --check >> /path/to/vereinfacht/backup/update-cron.log 2>&1
+```
+
+Create the folder `backup` once with `mkdir -p backup`. Without the cron job the page only shows the installed version.
+
+The admin panel only stores the request. It has no access to Docker or the server, and it cannot choose what gets installed: the script always installs the configured branch. Keep in mind that every super admin can then start an update, and that everyone who can push to this branch can change what runs on your server.
+
+### Settings
+
+Create `.update.env` in the project folder to change the defaults at the top of `scripts/update.sh`, for example if you use your own compose file:
+
+```sh
+COMPOSE_DIR=/srv/websites          # folder of your compose file
+BACKUP_DIR=/srv/backups/vereinfacht
+API_SERVICE=vereinfacht-api
+WEB_SERVICE=vereinfacht-web
+SCHEDULER_SERVICE=vereinfacht-scheduler
+DATABASE_SERVICE=vereinfacht-db
+```
+
+The script only builds and restarts these four services.
 
 ## Backups
 
