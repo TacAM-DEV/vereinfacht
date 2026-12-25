@@ -1,0 +1,36 @@
+<?php
+
+return [
+    'title' => 'Server-Update',
+    'version' => 'Version',
+    'installed' => 'Installiert',
+    'latest' => 'Neueste',
+    'last_check' => 'Letzte Prüfung',
+    'unknown_version' => 'Unbekannt (nicht mit dem Update-Skript installiert)',
+    'available' => 'Update verfügbar',
+    'up_to_date' => 'Aktuell',
+    'not_set_up' => 'Updates von hier sind nicht eingerichtet',
+    'not_set_up_hint' => 'Das Update-Skript auf dem Server meldet sich nicht. Updates sind nur direkt auf dem Server möglich.',
+    'guide' => 'Update-Anleitung',
+    'changes' => 'Neuerungen',
+    'history' => 'Letzte Updates',
+    'started_on_server' => 'Auf dem Server gestartet',
+    'update_now' => 'Jetzt aktualisieren',
+    'confirm_heading' => 'Server aktualisieren?',
+    'confirm_description' => 'Der Server erstellt zuerst eine Sicherung und installiert dann die neueste Version. Das dauert mehrere Minuten. Während des Neustarts sind Vereinsverwaltung und Antragsformulare kurz nicht erreichbar.',
+    'requested' => 'Update angefordert. Es startet in wenigen Minuten.',
+    'running_hint' => 'Die Seite aktualisiert sich selbst. Während des Neustarts ist sie eventuell kurz nicht erreichbar.',
+    'statuses' => [
+        'pending' => 'Angefordert',
+        'running' => 'Läuft',
+        'succeeded' => 'Erfolgreich',
+        'failed' => 'Fehlgeschlagen',
+        'expired' => 'Nicht gestartet',
+    ],
+    'steps' => [
+        'backup' => 'Sicherung wird erstellt',
+        'build' => 'Neue Version wird gebaut',
+        'restart' => 'Neustart',
+        'check' => 'Prüfung',
+    ],
+];

@@ -19,6 +19,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Installed Version
+    |--------------------------------------------------------------------------
+    |
+    | Commit and commit date the image was built from (build arguments of the
+    | API image, set by scripts/update.sh). Empty in development.
+    |
+    */
+
+    'commit' => env('APP_COMMIT') ?: null,
+
+    'commit_date' => env('APP_COMMIT_DATE') ?: null,
+
+    'repository_url' => env('APP_REPOSITORY_URL', 'https://github.com/TacAM-DEV/vereinfacht'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

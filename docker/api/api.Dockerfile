@@ -133,3 +133,10 @@ RUN npm run build
 FROM base AS production
 COPY --from=vendor --chown=${USER_NAME}:${GROUP_NAME} /var/www/html /var/www/html
 COPY --from=assets --chown=${USER_NAME}:${GROUP_NAME} /app/public/build /var/www/html/public/build
+
+# Installed version, shown in the admin panel (set by scripts/update.sh). Last,
+# so that a new commit alone does not invalidate the layers above.
+ARG APP_COMMIT=
+ARG APP_COMMIT_DATE=
+ENV APP_COMMIT=${APP_COMMIT}
+ENV APP_COMMIT_DATE=${APP_COMMIT_DATE}

@@ -48,7 +48,7 @@ The Laravel API backend (`/api/`) and the Next.js web frontend (`/web_applicatio
 Requirements: [Docker](https://docs.docker.com/get-docker/) with Docker Compose v2.
 
 ```sh
-git clone https://github.com/zGLados/vereinfacht.git
+git clone https://github.com/TacAM-DEV/vereinfacht.git
 cd vereinfacht
 ./setup.sh
 ```

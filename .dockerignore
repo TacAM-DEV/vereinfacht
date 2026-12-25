@@ -51,3 +51,7 @@ e2e/cypress/videos
 e2e/cypress/screenshots
 **/npm-debug.log
 **/yarn-error.log
+
+# server updates (scripts/update.sh)
+backup
+.update.*
