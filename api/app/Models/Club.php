@@ -142,8 +142,8 @@ class Club extends Authenticatable implements HasAvatar, HasLocalePreference, Ha
         $sanitizer = new Sanitizer;
 
         return Attribute::make(
-            get: fn(?string $value) => $value ? $sanitizer->get($value) : null,
-            set: fn(?string $value) => $value ? $sanitizer->get($value) : null,
+            get: fn(?string $value) => $value ? ($sanitizer->get($value) ?: null) : null,
+            set: fn(?string $value) => $value ? ($sanitizer->get($value) ?: null) : null,
         );
     }
 
