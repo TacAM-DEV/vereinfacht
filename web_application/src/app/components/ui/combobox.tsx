@@ -262,7 +262,7 @@ function ComboboxChips({
         <ComboboxPrimitive.Chips
             data-slot="combobox-chips"
             className={cn(
-                'bg-white-solid border-borderDefault focus-within:border-borderFocus focus-within:ring-borderFocus flex min-h-11 w-full flex-wrap items-center gap-1 rounded-xl border px-3 py-1 text-base transition-colors focus-within:ring-2',
+                'border-borderDefault focus-within:border-borderFocus focus-within:ring-borderFocus flex min-h-11 w-full flex-wrap items-center gap-1 rounded-xl border bg-white px-3 py-1 text-base transition-colors focus-within:ring-2',
                 className,
             )}
             {...props}

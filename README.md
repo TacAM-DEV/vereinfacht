@@ -206,7 +206,7 @@ Password: password
 
 #### Dark theme
 
-The web frontend has a dark theme; users can switch between light (default), dark and system in the top bar and on the login page (stored in the browser via [`next-themes`](https://github.com/pacocoursey/next-themes)). The Filament admin panel has its own theme switcher in the user menu and also defaults to light.
+The web frontend has a dark theme; users can switch between light, dark and system (default: follows the setting of the device) in the top bar and on the login page (stored in the browser via [`next-themes`](https://github.com/pacocoursey/next-themes)). The Filament admin panel has its own theme switcher in the user menu and also follows the device by default.
 
 The dark theme does not use `dark:` variants. Instead, `src/globals.css` remaps the colour variables under `.dark` (light surface colours become dark, dark text colours become light). When building components:
 
