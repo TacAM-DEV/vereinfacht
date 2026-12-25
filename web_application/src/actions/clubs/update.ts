@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidateTag } from 'next/cache';
+import { updateTag } from 'next/cache';
 import { z } from 'zod';
 import type { ActionState } from '@/types/form-actions';
 import { update } from '../updateAdminResources';
@@ -89,7 +89,7 @@ export async function updateClub(
         formData,
         (data) => update('clubs', id, data),
         () => {
-            revalidateTag('clubs', 'max');
+            updateTag('clubs');
         },
     );
 }

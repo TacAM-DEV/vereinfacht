@@ -39,6 +39,7 @@
         "headline_division": "Choose divisions",
         "headline_person": "Person {count}",
         "headline_personal_data": "Personal data",
+        "no_membership_types": "Online applications are not possible at the moment. Please contact the club directly.",
         "headline_summary": "Summary",
         "intro_owner": "This person also acts as owner of the membership and will be contacted regarding this membership if neccessary.",
         "next": "Next",
@@ -640,6 +641,7 @@
         "number_of_members": {
             "label": "Number of persons"
         },
+        "too_few_divisions": "Nobody can complete an application with this membership type: at least {required} division(s) per person are required, {attached} are attached. Attach more divisions below or lower the minimum number.",
         "title": {
             "label": "Name",
             "one": "Membership type",
