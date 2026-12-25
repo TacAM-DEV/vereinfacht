@@ -10,12 +10,20 @@ import { getZodErrorMap } from '@/lib/zod-error-map';
 import { mockHasPermission } from '@/lib/permissions';
 import { auth } from '@/utils/auth';
 import { prepareQuery } from '@/utils/query-params';
+import { updateTag } from 'next/cache';
 import { notFound, redirect, unstable_rethrow } from 'next/navigation';
 import { z } from 'zod';
 
 // Types for permission actions and resources
 type PermissionAction = 'view' | 'create' | 'update' | 'delete';
 type PermissionResource = string;
+
+// Part of the public club data, which the application form caches (club-api.ts)
+const PUBLIC_CLUB_RESOURCES: PermissionResource[] = [
+    'divisions',
+    'division-membership-types',
+    'membership-types',
+];
 
 // Generic API response type
 interface ApiResponse<T = unknown> {
@@ -169,7 +177,13 @@ export function createAuthenticatedAction<TInput, TOutput>(
         }
 
         try {
-            return await handler(validatedParams, client);
+            const result = await handler(validatedParams, client);
+
+            if (action !== 'view' && PUBLIC_CLUB_RESOURCES.includes(resource)) {
+                updateTag('clubs');
+            }
+
+            return result;
         } catch (error) {
             // Let Next.js control flow errors (notFound(), redirect(), ...) pass,
             // otherwise e.g. a 404 ends up as "unknown error" instead of the not found page.

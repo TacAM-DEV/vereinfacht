@@ -39,6 +39,7 @@
         "headline_division": "Sparten auswählen",
         "headline_person": "Person {count}",
         "headline_personal_data": "Angaben zur Person",
+        "no_membership_types": "Zurzeit sind keine Online-Anträge möglich. Bitte wende dich direkt an den Verein.",
         "headline_summary": "Zusammenfassung",
         "intro_owner": "Diese Person ist außerdem Inhaber:in dieser Mitgliedschaft und wird in diesem Zusammhang kontaktiert werden, sofern notwendig.",
         "next": "Weiter",
@@ -640,6 +641,7 @@
         "number_of_members": {
             "label": "Anzahl an Personen"
         },
+        "too_few_divisions": "Mit dieser Mitgliedschaftsart kann niemand einen Antrag abschließen: Pro Person sind mindestens {required} Sparte(n) nötig, verknüpft sind {attached}. Verknüpfe unten weitere Sparten oder verringere die minimale Anzahl.",
         "title": {
             "label": "Name",
             "one": "Mitgliedschaftsart",

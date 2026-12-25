@@ -3,6 +3,7 @@ import { createDivisionMembershipTypeFormAction } from '@/actions/divisionMember
 import { listDivisions } from '@/actions/divisions/list';
 import { getMembershipType } from '@/actions/membershipTypes/get';
 import TextInput from '@/app/components/Input/TextInput';
+import MessageBox from '@/app/components/MessageBox';
 import Text from '@/app/components/Text/Text';
 import { ResourceName } from '@/resources/resource';
 import { ShowPageParams } from '@/types/params';
@@ -29,6 +30,15 @@ export default async function MembershipTypeShowPage({ params }: Props) {
     }
 
     const t = await getTranslations();
+
+    // Applicants have to choose this many divisions, but only attached ones can
+    // be chosen. Clubs without divisions skip this step of the application form.
+    const requiredDivisions = membershipType.minimumNumberOfDivisions ?? 0;
+    const attachedDivisions =
+        membershipType.divisionMembershipTypes?.length ?? 0;
+    const hasTooFewDivisions =
+        attachedDivisions < requiredDivisions &&
+        ((await listDivisions()).data?.length ?? 0) > 0;
 
     const fields = [
         {
@@ -90,6 +100,15 @@ export default async function MembershipTypeShowPage({ params }: Props) {
     return (
         <div className="col-span-2 container flex flex-col gap-6">
             <EditButton href={`/admin/membership-types/edit/${id}`} />
+            {hasTooFewDivisions && (
+                <MessageBox
+                    preset="error"
+                    message={t('membership_type.too_few_divisions', {
+                        required: requiredDivisions,
+                        attached: attachedDivisions,
+                    })}
+                />
+            )}
             <ul className="flex flex-col gap-2">
                 {fields.map((field, index) => (
                     // @ts-expect-error: type is not correctly inferred due to the value being optional in the resource type but required in the DetailField props
