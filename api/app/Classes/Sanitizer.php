@@ -18,7 +18,17 @@ class Sanitizer
     {
         $string = $this->sanitizeHtml($string);
 
-        return $string;
+        return $this->hasVisibleContent($string) ? $string : '';
+    }
+
+    /**
+     * The rich text editor saves an empty field as "<p></p>".
+     */
+    protected function hasVisibleContent(string $html): bool
+    {
+        $text = html_entity_decode(strip_tags($html, '<img>'), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return preg_match('/[^\s\x{00A0}]/u', $text) === 1;
     }
 
     protected function sanitizeHtml(string $string): string

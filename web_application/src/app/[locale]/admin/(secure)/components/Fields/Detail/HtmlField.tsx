@@ -11,8 +11,10 @@ export default function HtmlField({ value }: Props) {
     }
 
     return (
-        <Text className="hyphens-auto whitespace-break-spaces">
+        // the value may contain paragraphs, which are not allowed inside a <p>
+        <Text tag="div" preset="default" className="hyphens-auto">
             <span
+                className="[&_a]:text-blue-500 [&_a]:underline"
                 dangerouslySetInnerHTML={{
                     __html: value,
                 }}

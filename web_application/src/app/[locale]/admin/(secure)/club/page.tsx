@@ -51,6 +51,7 @@ export default async function ClubPage({ params }: Props) {
         {
             attribute: 'applyTitle',
             label: t('club.apply_title.label'),
+            type: 'html',
         },
         {
             attribute: 'applyUrl',
